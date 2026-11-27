@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ragic 技术分享文章。">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>文章 — Ragic</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="article">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Ragic 首页">
+        <span class="brand-mark" aria-hidden="true">r</span>
+        <span class="brand-word">ragic</span>
+        <span class="brand-tag">tech notes</span>
+      </a>
+
+      <div class="header-right">
+        <nav class="site-nav" aria-label="主导航">
+          <a href="index.html#articles">文章</a>
+          <a href="index.html#about">关于</a>
+        </nav>
+        <a class="header-cta" href="index.html#articles">全部文章 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="article-main">
+    <div class="container article-shell">
+      <a class="back-link" href="index.html#articles"><span aria-hidden="true">←</span> 返回文章列表</a>
+
+      <noscript>
+        <p class="noscript-note">文章正文由 JavaScript 渲染。请开启 JavaScript 后重新打开本页。</p>
+      </noscript>
+
+      <article>
+        <header class="article-header">
+          <div class="article-meta">
+            <span class="tag" id="article-topic">工程</span>
+            <time id="article-date" datetime="2026-11-18">2026.11.18</time>
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span id="article-read">9 分钟阅读</span>
+          </div>
+
+          <h1 id="article-title">文章标题</h1>
+          <p class="article-deck" id="article-excerpt"></p>
+
+          <div class="article-byline">
+            <span class="avatar" aria-hidden="true">R</span>
+            <div class="byline-text">
+              <strong>Ragic</strong>
+              <span id="article-byline-date">写于 2026 年 11 月 18 日</span>
+            </div>
+            <button class="copy-button" id="copy-link" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"></path>
+                <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"></path>
+              </svg>
+              <span>复制链接</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="article-layout">
+          <div class="article-body" id="article-body"></div>
+
+          <aside class="article-aside" aria-label="文章目录">
+            <div class="toc">
+              <p class="toc-title">本文目录</p>
+              <nav id="toc"></nav>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="article-footer">
+          <div class="article-author">
+            <span class="avatar avatar--large" aria-hidden="true">R</span>
+            <div>
+              <p class="article-author-label">关于作者</p>
+              <h2>Ragic</h2>
+              <p>一个喜欢把复杂问题拆开看的人。写前端，也写 AI 和工程实践。</p>
+              <a class="text-link" href="index.html#about">了解更多 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <a class="next-post" id="next-post" href="index.html#articles">
+            <span class="next-post-label">接着读</span>
+            <span class="next-post-body">
+              <span class="next-post-meta" id="next-post-meta"></span>
+              <strong id="next-post-title"></strong>
+            </span>
+            <span class="round-arrow round-arrow--light" aria-hidden="true">→</span>
+          </a>
+        </footer>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer--article">
+    <div class="container">
+      <div class="footer-top">
+        <a class="footer-brand" href="index.html" aria-label="回到 Ragic 首页">ragic<span>.</span></a>
+        <p>把技术写清楚，也把思考留下来。</p>
+        <a class="back-to-top" href="#main">回到顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Ragic</span>
+        <span>用 HTML、CSS 和一点好奇心手工搭建</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

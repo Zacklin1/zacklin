@@ -1,0 +1,19 @@
+# /etc/nginx/sites-available/ragic
+# 将 blog.example.com 和 /var/www/ragic 替换成你的域名和目录。
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name blog.example.com;
+
+    root /var/www/ragic;
+    index index.html;
+    charset utf-8;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    add_header X-Content-Type-Options nosniff;
+}
