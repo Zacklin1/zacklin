@@ -1,19 +1,92 @@
 # /etc/nginx/sites-available/ragic
-# 将 blog.example.com 和 /var/www/ragic 替换成你的域名和目录。
+#
+# 站点：Ragic 静态博客
+# 域名：ragic.cn（www.ragic.cn 301 跳转到主域名）
+# 目录：/var/www/ragic
+#
+# 证书由 certbot 生成放在 /etc/letsencrypt/live/ragic.cn/。
+# 如果证书还没申请到，先把下面所有 listen 443 的 server 块和
+# 80 端口里的 return 301 注释掉，让站点先用 http 跑起来：
+#
+#   sudo nginx -t && sudo systemctl reload nginx
+#   sudo certbot --nginx -d ragic.cn -d www.ragic.cn
+#
+# certbot 会自动把 ssl_certificate 写进本文件，之后再取消注释即可。
+
+# ---------- HTTP：全部跳到 HTTPS ----------
 
 server {
     listen 80;
     listen [::]:80;
 
-    server_name blog.example.com;
+    server_name ragic.cn www.ragic.cn;
+
+    # certbot 续期时会在本文件插入 /.well-known/acme-challenge/ 的校验块，
+    # 所以这里只需要一条 301，不要自己再写校验 location。
+    location / {
+        return 301 https://ragic.cn$request_uri;
+    }
+}
+
+# ---------- HTTPS：主域名 ----------
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    server_name ragic.cn;
+
+    ssl_certificate     /etc/letsencrypt/live/ragic.cn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ragic.cn/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
 
     root /var/www/ragic;
     index index.html;
+
     charset utf-8;
+
+    access_log /var/log/nginx/ragic.access.log;
+    error_log  /var/log/nginx/ragic.error.log warn;
+
+    # html / js / css 不缓存，保证改完立刻生效
+    location ~* \.(html|js|css)$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # 图片和图标可以放心缓存
+    location ~* \.(svg|png|jpe?g|webp|ico|woff2?)$ {
+        expires 7d;
+        add_header Cache-Control "public";
+    }
 
     location / {
         try_files $uri $uri/ =404;
     }
 
-    add_header X-Content-Type-Options nosniff;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # 压缩文本资源
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 512;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+}
+
+# ---------- HTTPS：www 跳转到主域名 ----------
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    server_name www.ragic.cn;
+
+    ssl_certificate     /etc/letsencrypt/live/ragic.cn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ragic.cn/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    return 301 https://ragic.cn$request_uri;
 }
