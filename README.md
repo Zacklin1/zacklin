@@ -91,6 +91,6 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -Message "post: 新增文�
 
 ## 可以继续改的地方
 
-- 联系邮箱目前是 `hello@ragic.dev`，可在 `index.html` 中替换。
+- 联系邮箱目前是 `b12342008080227@163.com`，可在 `index.html` 中替换。
 - 首页的统计数字和最新文章编号会自动计算；如果新增了新的主题，需要在 `index.html` 的筛选项里补一个按钮。
 - 站点没有接入访问统计、评论或后端，保持纯静态。
