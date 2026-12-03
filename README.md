@@ -91,6 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -Message "post: 新增文�
 
 ## 可以继续改的地方
 
-- 联系邮箱目前是 `b12342008080227@163.com`，可在 `index.html` 中替换。
+- 联系邮箱目前是 `b12342008080227@163.com`，可在 `index.html` 中替换；对应的深色弹层选项在 `app.js` 的 `CONTACT_EMAIL` 常量里也有一份。
+- 首页“写封信”点击后会弹出选择框：QQ 邮箱 App、系统邮箱、复制地址。QQ 邮箱在手机端先尝试 `qqmail://`，1.3 秒内没跳转就回落到 `https://mail.qq.com/`。
 - 首页的统计数字和最新文章编号会自动计算；如果新增了新的主题，需要在 `index.html` 的筛选项里补一个按钮。
 - 站点没有接入访问统计、评论或后端，保持纯静态。

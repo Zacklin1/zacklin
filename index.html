@@ -150,7 +150,7 @@
             </p>
             <p>文章会犯错，也会过时。如果某篇内容帮到了你，或者你有不同看法，欢迎写信。</p>
             <div class="about-actions">
-              <a class="button button--light" href="mailto:b12342008080227@163.com">写封信 <span aria-hidden="true">↗</span></a>
+              <a class="button button--light" id="contact-button" href="mailto:b12342008080227@163.com" aria-haspopup="dialog">写封信 <span aria-hidden="true">↗</span></a>
               <a class="text-link text-link--dark" href="#articles">继续阅读</a>
             </div>
           </div>
@@ -172,6 +172,45 @@
       </div>
     </div>
   </footer>
+
+  <dialog class="contact-sheet" id="contact-sheet" aria-labelledby="contact-sheet-title">
+    <div class="contact-sheet__panel">
+      <p class="contact-sheet__kicker">/ 写封信</p>
+      <h2 class="contact-sheet__title" id="contact-sheet-title">选择发送方式</h2>
+      <p class="contact-sheet__address">b12342008080227@163.com</p>
+
+      <div class="contact-sheet__list">
+        <button class="contact-option" type="button" data-contact-action="qqmail">
+          <span class="contact-option__icon contact-option__icon--qq" aria-hidden="true">Q</span>
+          <span class="contact-option__body">
+            <strong>用 QQ 邮箱发送</strong>
+            <small>已装 App 会直接打开，否则进入网页版</small>
+          </span>
+          <span class="contact-option__arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <a class="contact-option" href="mailto:b12342008080227@163.com?subject=%E6%9D%A5%E8%87%AA%20Ragic" data-contact-action="mail">
+          <span class="contact-option__icon" aria-hidden="true">@</span>
+          <span class="contact-option__body">
+            <strong>用系统邮箱发送</strong>
+            <small>由手机自行选择邮件应用</small>
+          </span>
+          <span class="contact-option__arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <button class="contact-option" type="button" data-contact-action="copy">
+          <span class="contact-option__icon" aria-hidden="true">&#10697;</span>
+          <span class="contact-option__body">
+            <strong id="contact-copy-label">复制邮箱地址</strong>
+            <small>粘贴到你常用的邮箱里</small>
+          </span>
+          <span class="contact-option__arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+
+      <button class="contact-sheet__close" id="contact-sheet-close" type="button">取消</button>
+    </div>
+  </dialog>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

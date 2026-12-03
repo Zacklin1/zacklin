@@ -339,6 +339,99 @@
     title.textContent = nextPost.title;
   }
 
+  /* ---------------------------------------------------------
+     Contact chooser (首页“写封信”)
+     --------------------------------------------------------- */
+
+  const CONTACT_EMAIL = "b12342008080227@163.com";
+  const QQ_MAIL_WEB = "https://mail.qq.com/";
+
+  function openQqMail() {
+    const isMobile = /Android|iPhone|iPad|iPod|HarmonyOS/i.test(
+      navigator.userAgent
+    );
+
+    if (!isMobile) {
+      window.open(QQ_MAIL_WEB, "_blank", "noopener");
+      return;
+    }
+
+    // 手机上先尝试打开 QQ 邮箱 App，未安装时回落到网页版。
+    let leftPage = false;
+    const markLeft = () => {
+      if (document.hidden) leftPage = true;
+    };
+    document.addEventListener("visibilitychange", markLeft);
+
+    window.setTimeout(() => {
+      document.removeEventListener("visibilitychange", markLeft);
+      if (!leftPage && !document.hidden) {
+        window.location.href = QQ_MAIL_WEB;
+      }
+    }, 1300);
+
+    window.location.href = "qqmail://";
+  }
+
+  function setupContact() {
+    const trigger = document.getElementById("contact-button");
+    const sheet = document.getElementById("contact-sheet");
+    if (!trigger || !sheet || typeof sheet.showModal !== "function") return;
+
+    const closeButton = document.getElementById("contact-sheet-close");
+    const copyLabel = document.getElementById("contact-copy-label");
+    let copyTimer;
+
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      sheet.showModal();
+    });
+
+    if (closeButton) {
+      closeButton.addEventListener("click", () => sheet.close());
+    }
+
+    // 点击遮罩关闭
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) sheet.close();
+    });
+
+    sheet.querySelectorAll("[data-contact-action]").forEach((option) => {
+      option.addEventListener("click", async () => {
+        const action = option.dataset.contactAction;
+
+        if (action === "qqmail") {
+          sheet.close();
+          openQqMail();
+          return;
+        }
+
+        if (action === "mail") {
+          sheet.close();
+          return;
+        }
+
+        if (action === "copy") {
+          let copied = false;
+          try {
+            await navigator.clipboard.writeText(CONTACT_EMAIL);
+            copied = true;
+          } catch {
+            copied = legacyCopy(CONTACT_EMAIL);
+          }
+
+          if (copyLabel) {
+            copyLabel.textContent = copied ? "已复制到剪贴板" : "复制失败，请长按地址";
+          }
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(() => {
+            if (copyLabel) copyLabel.textContent = "复制邮箱地址";
+          }, 2000);
+        }
+      });
+    });
+  }
+
   function renderNotFound() {
     const shell = document.querySelector(".article-shell");
     if (!shell) return;
@@ -355,6 +448,7 @@
   }
 
   setYear();
+  setupContact();
 
   const page = document.body.dataset.page;
   if (page === "home") initHome();
