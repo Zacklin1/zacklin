@@ -73,6 +73,22 @@ ragic/
 `SSH_HOST`、`SSH_PORT`、`SSH_USER`、`SSH_PRIVATE_KEY`、`DEPLOY_PATH`，并确保服务器上
 `DEPLOY_PATH`（例如 `/var/www/ragic/`）已存在且 `SSH_USER` 有写权限。
 
+### 一键更新
+
+修改本地文件后，在本目录运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1
+```
+
+脚本会自动执行 `git add`、`git commit`、`git push`。推送成功后，GitHub Actions 会把最新文件同步到服务器，无需登录服务器操作。
+
+也可以自定义提交说明：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -Message "post: 新增文章"
+```
+
 ## 可以继续改的地方
 
 - 联系邮箱目前是 `hello@ragic.dev`，可在 `index.html` 中替换。
