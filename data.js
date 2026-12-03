@@ -2,7 +2,7 @@
 const POSTS = [
   {
     id: "monolith-first",
-    title: "别急着上微服务，先把单体写好",
+    title: "别急着上微服务，先把张席嘉写好",
     topic: "工程",
     date: "2026-11-18",
     dateLabel: "2026.11.18",
