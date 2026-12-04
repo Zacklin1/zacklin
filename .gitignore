@@ -3,3 +3,14 @@ Thumbs.db
 .vscode/
 _preview*
 .chrome-profile/
+
+# 构建产物与发布临时目录
+dist/
+.publish-tmp/
+.publish-backup/
+
+# 本地配置（密码哈希、会话密钥、发布目录）
+.env
+
+# 依赖（本项目不需要，留作保险）
+node_modules/

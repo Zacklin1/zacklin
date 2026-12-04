@@ -1,0 +1,22 @@
+[Unit]
+Description=Ragic Studio (mobile writing backend)
+After=network.target
+
+[Service]
+Type=simple
+# 改成你的实际路径和用户
+WorkingDirectory=/var/www/ragic-repo
+ExecStart=/usr/bin/node server/studio.mjs
+Restart=on-failure
+RestartSec=3
+User=www-data
+EnvironmentFile=/var/www/ragic-repo/.env
+
+# 基本加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/www/ragic /var/www/ragic-repo
+
+[Install]
+WantedBy=multi-user.target

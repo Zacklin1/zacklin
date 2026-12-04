@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e9">
+<meta name="robots" content="noindex, nofollow">
+<title>Ragic Studio</title>
+<style>
+  :root {
+    --paper: #f6f2e9;
+    --paper-deep: #eee8db;
+    --surface: #fbf8f1;
+    --surface-soft: #f1ebdf;
+    --ink: #1a1c18;
+    --ink-soft: #33352f;
+    --muted: #6c6d64;
+    --line: rgb(26 28 24 / 14%);
+    --line-strong: rgb(26 28 24 / 26%);
+    --accent: #e8512a;
+    --accent-deep: #c63f1c;
+    --forest: #173b2c;
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --font-sans: "Inter", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    --shell: min(720px, 100%);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .view { display: none; min-height: 100dvh; flex-direction: column; }
+  .view.is-active { display: flex; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: 17px;
+  }
+
+  .brand span { color: var(--accent); }
+  .brand small { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.08em; }
+
+  .ghost {
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .ghost:active { background: var(--paper-deep); }
+
+  .scroll { flex: 1; overflow-y: auto; padding: 18px 18px calc(28px + var(--safe-b)); }
+
+  .shell { width: var(--shell); max-width: 100%; margin: 0 auto; }
+
+  /* ---------- 登录 ---------- */
+
+  #view-login { justify-content: center; padding: 24px; }
+  .login-card {
+    width: min(420px, 100%);
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    box-shadow: 0 24px 60px -40px rgb(23 59 44 / 45%);
+  }
+  .login-card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+  .login-card p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+
+  .field { display: block; margin-bottom: 16px; }
+  .field > span { display: block; font-size: 12px; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+
+  .input, .textarea, .select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .input:focus, .textarea:focus, .select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(232 81 42 / 14%);
+  }
+
+  .textarea { resize: vertical; min-height: 320px; font-family: var(--font-mono); font-size: 15px; line-height: 1.75; }
+
+  .primary {
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 18px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    transition: transform 140ms ease, background 140ms ease;
+  }
+  .primary:active { transform: scale(0.985); background: var(--accent-deep); }
+  .primary[disabled] { opacity: 0.55; }
+
+  .error { color: var(--accent-deep); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+  /* ---------- 列表 ---------- */
+
+  .section-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 14px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .post-list { display: grid; gap: 10px; }
+
+  .post-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+  .post-item:active { transform: scale(0.995); border-color: var(--line-strong); }
+
+  .post-item__body { flex: 1; min-width: 0; }
+  .post-item__title {
+    display: block;
+    font-weight: 650;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .post-item__meta { display: block; margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--paper-deep);
+    color: var(--muted);
+    vertical-align: 1px;
+  }
+  .badge--draft { background: #f5e3d7; color: #88401f; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 56px 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+  }
+
+  /* ---------- 编辑器 ---------- */
+
+  .editor-grid { display: grid; gap: 14px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .toolbar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+
+  .tool {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .tool:active { background: var(--paper-deep); }
+
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+  .actionbar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 10px;
+    padding: 12px 18px calc(12px + var(--safe-b));
+    background: linear-gradient(to top, var(--paper) 70%, rgb(246 242 233 / 0%));
+    border-top: 1px solid var(--line);
+  }
+
+  .actionbar .primary { flex: 1.4; }
+  .actionbar .ghost { flex: 1; justify-content: center; }
+
+  /* ---------- 预览 ---------- */
+
+  #preview {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    background: var(--paper);
+    overflow-y: auto;
+  }
+  #preview.is-open { display: block; }
+
+  .preview-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prose {
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .prose h1 { font-size: 28px; line-height: 1.3; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .prose h2 { font-size: 21px; margin: 34px 0 12px; letter-spacing: -0.01em; }
+  .prose h3 { font-size: 17px; margin: 26px 0 10px; }
+  .prose p { margin: 0 0 18px; color: var(--ink-soft); }
+  .prose ul, .prose ol { margin: 0 0 18px; padding-left: 22px; }
+  .prose li { margin-bottom: 8px; }
+  .prose blockquote {
+    margin: 22px 0;
+    padding: 4px 0 4px 16px;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+  }
+  .prose pre {
+    background: #1f2320;
+    color: #e9e4d8;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .prose code { font-family: var(--font-mono); font-size: 0.92em; }
+  .prose :not(pre) > code { background: var(--paper-deep); padding: 2px 5px; border-radius: 5px; }
+  .prose .callout {
+    background: var(--surface-soft);
+    border-left: 3px solid var(--forest);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 16px;
+    margin: 22px 0;
+  }
+  .prose .callout-label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--forest);
+    margin-bottom: 6px;
+  }
+  .prose img { max-width: 100%; border-radius: var(--radius-sm); }
+
+  /* ---------- 提示 ---------- */
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + var(--safe-b));
+    transform: translate(-50%, 20px);
+    background: var(--forest);
+    color: #f6f2e9;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease;
+    z-index: 60;
+    max-width: calc(100vw - 40px);
+    text-align: center;
+  }
+  #toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+  #toast a { color: #ffd7a8; }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<section class="view" id="view-login">
+  <div class="login-card">
+    <h1>Ragic Studio</h1>
+    <p>手机上的写作后台。登录后即可编辑、预览和发布。</p>
+    <form id="login-form">
+      <label class="field">
+        <span>密码</span>
+        <input class="input" id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit" id="login-submit">进入</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- 列表 -->
+<section class="view" id="view-list">
+  <header class="topbar">
+    <div class="brand">ragic<span>.</span><small>STUDIO</small></div>
+    <button class="ghost" id="logout">退出</button>
+  </header>
+  <div class="scroll">
+    <div class="shell">
+      <div class="section-line">
+        <span id="post-count">文章</span>
+        <button class="ghost" id="new-post">＋ 写新文章</button>
+      </div>
+      <div class="post-list" id="post-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 编辑 -->
+<section class="view" id="view-edit">
+  <header class="topbar">
+    <button class="ghost" id="back-to-list">← 返回</button>
+    <div class="brand"><small id="edit-mode">新文章</small></div>
+    <button class="ghost" id="open-preview">预览</button>
+  </header>
+
+  <div class="scroll">
+    <div class="shell editor-grid">
+      <label class="field">
+        <span>标题</span>
+        <input class="input" id="f-title" placeholder="给这篇文章起个名字">
+      </label>
+
+      <div class="row-2">
+        <label class="field">
+          <span>日期</span>
+          <input class="input" id="f-date" type="date">
+        </label>
+        <label class="field">
+          <span>主题</span>
+          <select class="select" id="f-topic">
+            <option>工程</option>
+            <option>前端</option>
+            <option>AI</option>
+            <option>随笔</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>摘要（首页卡片显示）</span>
+        <input class="input" id="f-excerpt" placeholder="一句话说明这篇在讲什么">
+      </label>
+
+      <label class="field">
+        <span>标签（逗号分隔）</span>
+        <input class="input" id="f-tags" placeholder="CSS, 笔记">
+      </label>
+
+      <label class="field">
+        <span>正文（Markdown）</span>
+        <div class="toolbar" id="toolbar">
+          <button class="tool" type="button" data-insert="## ">小标题</button>
+          <button class="tool" type="button" data-insert="**粗体**">粗体</button>
+          <button class="tool" type="button" data-insert="> ">引用</button>
+          <button class="tool" type="button" data-insert="- ">列表</button>
+          <button class="tool" type="button" data-block="code">代码块</button>
+          <button class="tool" type="button" data-block="callout">提示块</button>
+          <button class="tool" type="button" id="upload-image">图片</button>
+        </div>
+        <textarea class="textarea" id="f-body" placeholder="开始写…"></textarea>
+        <p class="hint">支持 Markdown：## 标题、**粗体**、&gt; 引用、``` 代码块、:::callout[标签] 提示块。</p>
+      </label>
+    </div>
+  </div>
+
+  <div class="actionbar">
+    <button class="ghost" id="save-draft">存草稿</button>
+    <button class="primary" id="publish">发布</button>
+  </div>
+</section>
+
+<!-- 预览 -->
+<div id="preview" aria-hidden="true">
+  <div class="preview-bar">
+    <strong>预览</strong>
+    <button class="ghost" id="close-preview">关闭</button>
+  </div>
+  <article class="prose" id="preview-body"></article>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="file-input" accept="image/*" hidden>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const views = { login: $("view-login"), list: $("view-list"), edit: $("view-edit") };
+  let posts = [];
+  let current = null;
+  let dirty = false;
+
+  function show(name) {
+    Object.entries(views).forEach(([key, element]) => {
+      element.classList.toggle("is-active", key === name);
+    });
+  }
+
+  function toast(message, url) {
+    const element = $("toast");
+    element.innerHTML = url ? `${message} <a href="${url}" target="_blank" rel="noopener">查看</a>` : message;
+    element.classList.add("is-show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => element.classList.remove("is-show"), 3200);
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      credentials: "same-origin",
+      headers: options.body && !(options.body instanceof Blob) ? { "content-type": "application/json" } : undefined,
+      ...options,
+    });
+    let payload = {};
+    try {
+      payload = await response.json();
+    } catch {
+      /* 非 JSON 响应 */
+    }
+    if (!response.ok) {
+      const error = new Error(payload.error || `请求失败（${response.status}）`);
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  }
+
+  /* ---------- 登录 ---------- */
+
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("login-submit");
+    $("login-error").textContent = "";
+    button.disabled = true;
+    try {
+      await api("/api/login", { method: "POST", body: JSON.stringify({ password: $("password").value }) });
+      $("password").value = "";
+      await enterList();
+    } catch (error) {
+      $("login-error").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await api("/api/logout", { method: "POST" }).catch(() => {});
+    show("login");
+  });
+
+  /* ---------- 列表 ---------- */
+
+  async function enterList() {
+    show("list");
+    await refreshPosts();
+  }
+
+  async function refreshPosts() {
+    try {
+      const { posts: list } = await api("/api/posts");
+      posts = list;
+      renderPosts();
+    } catch (error) {
+      if (error.status === 401) show("login");
+      else toast(error.message);
+    }
+  }
+
+  function renderPosts() {
+    const container = $("post-list");
+    $("post-count").textContent = `${posts.length} 篇文章`;
+    if (!posts.length) {
+      container.innerHTML = '<div class="empty">还没有文章，点右上角写第一篇。</div>';
+      return;
+    }
+    container.innerHTML = posts
+      .map(
+        (post) => `
+        <button class="post-item" type="button" data-id="${post.id}">
+          <span class="post-item__body">
+            <span class="post-item__title">${escapeHtml(post.title)}</span>
+            <span class="post-item__meta">
+              ${escapeHtml(post.date)} · ${escapeHtml(post.topic)}
+              ${post.draft ? '<span class="badge badge--draft">草稿</span>' : ""}
+            </span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </button>`
+      )
+      .join("");
+  }
+
+  $("post-list").addEventListener("click", (event) => {
+    const item = event.target.closest("[data-id]");
+    if (item) openPost(item.dataset.id);
+  });
+
+  $("new-post").addEventListener("click", () => {
+    current = {
+      id: "",
+      title: "",
+      topic: "工程",
+      date: new Date().toISOString().slice(0, 10),
+      tags: [],
+      excerpt: "",
+      body: "",
+      draft: true,
+    };
+    fillEditor();
+    show("edit");
+  });
+
+  /* ---------- 编辑器 ---------- */
+
+  async function openPost(id) {
+    try {
+      const { post } = await api(`/api/post/${id}`);
+      current = post;
+      fillEditor();
+      show("edit");
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function fillEditor() {
+    $("f-title").value = current.title || "";
+    $("f-date").value = current.date || "";
+    $("f-topic").value = current.topic || "工程";
+    $("f-excerpt").value = current.excerpt || "";
+    $("f-tags").value = (current.tags || []).join(", ");
+    $("f-body").value = current.body || "";
+    $("edit-mode").textContent = current.id ? "编辑" : "新文章";
+    dirty = false;
+  }
+
+  function readEditor() {
+    return {
+      id: current.id,
+      title: $("f-title").value.trim(),
+      date: $("f-date").value,
+      topic: $("f-topic").value,
+      excerpt: $("f-excerpt").value.trim(),
+      tags: $("f-tags").value.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean),
+      body: $("f-body").value,
+    };
+  }
+
+  $("view-edit").addEventListener("input", () => {
+    dirty = true;
+  });
+
+  $("back-to-list").addEventListener("click", async () => {
+    if (dirty && !confirm("还没保存，确定离开吗？")) return;
+    show("list");
+    await refreshPosts();
+  });
+
+  document.querySelectorAll("[data-insert]").forEach((button) => {
+    button.addEventListener("click", () => insert(button.dataset.insert));
+  });
+
+  document.querySelectorAll("[data-block]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const body = $("f-body");
+      const { selectionStart, selectionEnd, value } = body;
+      const selected = value.slice(selectionStart, selectionEnd);
+      const block =
+        button.dataset.block === "code"
+          ? "```\n" + (selected || "代码") + "\n```"
+          : ":::callout[提示]\n" + (selected || "写点提醒自己的话。") + "\n:::";
+      insertBlock(body, selectionStart, selectionEnd, block);
+    });
+  });
+
+  function insert(text) {
+    const body = $("f-body");
+    insertBlock(body, body.selectionStart, body.selectionEnd, text);
+    body.focus();
+  }
+
+  function insertBlock(body, start, end, text) {
+    const value = body.value;
+    body.value = value.slice(0, start) + text + value.slice(end);
+    const caret = start + text.length;
+    body.setSelectionRange(caret, caret);
+  }
+
+  /* ---------- 图片 ---------- */
+
+  $("upload-image").addEventListener("click", () => $("file-input").click());
+
+  $("file-input").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      toast("图片不能超过 8MB");
+      return;
+    }
+    toast("上传中…");
+    try {
+      const { url } = await api("/api/upload", {
+        method: "POST",
+        headers: { "content-type": "application/octet-stream" },
+        body: file,
+      });
+      insert(`\n![](${url})\n`);
+      toast("图片已插入");
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
+  /* ---------- 预览 ---------- */
+
+  $("open-preview").addEventListener("click", async () => {
+    const { body } = readEditor();
+    try {
+      const { html } = await api("/api/preview", { method: "POST", body: JSON.stringify({ body }) });
+      $("preview-body").innerHTML =
+        `<h1>${escapeHtml($("f-title").value || "未命名")}</h1>` + html;
+      $("preview").classList.add("is-open");
+      $("preview").setAttribute("aria-hidden", "false");
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
+  $("close-preview").addEventListener("click", () => {
+    $("preview").classList.remove("is-open");
+    $("preview").setAttribute("aria-hidden", "true");
+  });
+
+  /* ---------- 保存 / 发布 ---------- */
+
+  async function save(draft) {
+    const payload = readEditor();
+    if (!payload.title) return toast("先写个标题");
+    if (!payload.body.trim()) return toast("正文还是空的");
+
+    const buttons = [$("save-draft"), $("publish")];
+    buttons.forEach((button) => (button.disabled = true));
+    try {
+      const result = await api("/api/save", {
+        method: "POST",
+        body: JSON.stringify({ ...payload, draft }),
+      });
+      current.id = result.id;
+      dirty = false;
+      $("edit-mode").textContent = "编辑";
+      toast(draft ? "草稿已保存" : "已发布", result.url || undefined);
+      if (!draft) await refreshPosts();
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      buttons.forEach((button) => (button.disabled = false));
+    }
+  }
+
+  $("save-draft").addEventListener("click", () => save(true));
+  $("publish").addEventListener("click", () => {
+    if (!confirm("确认发布到线上？")) return;
+    save(false);
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"]/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+    })[character]);
+  }
+
+  /* ---------- 启动 ---------- */
+
+  (async function boot() {
+    try {
+      const { authed } = await api("/api/session");
+      if (authed) await enterList();
+      else show("login");
+    } catch {
+      show("login");
+    }
+  })();
+
+  window.addEventListener("beforeunload", (event) => {
+    if (dirty && views.edit.classList.contains("is-active")) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+})();
+</script>
+</body>
+</html>

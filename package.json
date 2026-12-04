@@ -1,0 +1,16 @@
+{
+  "name": "ragic",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ragic 静态博客：Markdown 内容源 + 手机写作后台",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node server/studio.mjs",
+    "studio": "node server/studio.mjs",
+    "hash": "node server/studio.mjs --hash"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

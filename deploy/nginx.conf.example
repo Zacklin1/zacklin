@@ -1,8 +1,8 @@
 # /etc/nginx/sites-available/ragic
 #
-# 站点：Ragic 静态博客
+# 站点：Ragic 静态博客 + 手机写作后台（Ragic Studio）
 # 域名：ragic.cn（www.ragic.cn 301 跳转到主域名）
-# 目录：/var/www/ragic
+# 目录：/var/www/ragic（由 GitHub Actions 或 studio 发布写入）
 #
 # 证书由 certbot 生成放在 /etc/letsencrypt/live/ragic.cn/。
 # 如果证书还没申请到，先把下面所有 listen 443 的 server 块和
@@ -46,20 +46,57 @@ server {
     index index.html;
 
     charset utf-8;
+    client_max_body_size 12m;
 
     access_log /var/log/nginx/ragic.access.log;
     error_log  /var/log/nginx/ragic.error.log warn;
 
-    # html / js / css 不缓存，保证改完立刻生效
+    # ---------- 写作后台：静态页 ----------
+    # ^~ 让这些前缀优先于下面的正则 location，否则 /studio/index.html
+    # 会被 *.html 规则接管，缓存头就错了。
+    location ^~ /studio/ {
+        alias /var/www/ragic/studio/;
+        index index.html;
+        try_files $uri $uri/ /studio/index.html;
+        add_header Cache-Control "no-store" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+
+    location = /studio {
+        return 301 /studio/;
+    }
+
+    # ---------- 写作后台：API 反代到本机 Node ----------
+    # 服务只监听 127.0.0.1:8787，外网访问不到。
+    location ^~ /api/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # ---------- 上传的图片：长缓存 ----------
+    location ^~ /assets/uploads/ {
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000" always;
+    }
+
+    # ---------- 站点静态文件 ----------
+    # html / js / css 不缓存，保证发布后立刻生效
     location ~* \.(html|js|css)$ {
-        add_header Cache-Control "no-cache";
+        add_header Cache-Control "no-cache" always;
         try_files $uri =404;
     }
 
     # 图片和图标可以放心缓存
     location ~* \.(svg|png|jpe?g|webp|ico|woff2?)$ {
         expires 7d;
-        add_header Cache-Control "public";
+        add_header Cache-Control "public" always;
+        try_files $uri =404;
     }
 
     location / {

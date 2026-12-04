@@ -19,6 +19,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 内容源是 content/posts/*.md，部署前先生成 dist/data.js
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build
+        run: node scripts/build.mjs
+
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -31,8 +40,8 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
+      # 只同步构建产物：dist/ 里已经包含 index.html、data.js、style.css 等
       # DEPLOY_PATH 必须指向专用目录，例如 /var/www/ragic/
-      # --delete 会清理该目录里旧的文件，但不会碰目录外的内容。
       - name: Sync static files
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -51,12 +60,9 @@ jobs:
             exit 1
           fi
 
+          test -f dist/index.html
+          test -f dist/data.js
+
           rsync -az --delete --chmod=D755,F644 \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='deploy/' \
-            --exclude='deploy.ps1' \
-            --exclude='.gitignore' \
-            --exclude='README.md' \
             -e "ssh -p $SSH_PORT" \
-            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH"
+            ./dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH"
