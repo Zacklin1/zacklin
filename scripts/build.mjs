@@ -14,6 +14,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { renderMarkdown } from "./markdown.mjs";
+import { loadSiteCopy, buildSiteJs, publicSiteGroups, SITE_DEFAULTS } from "./site-copy.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, "..");
@@ -196,6 +197,16 @@ export async function buildSite({ root = REPO_ROOT, outDir = "dist", quiet = fal
   const dataJs = buildDataJs(posts);
   assertDataJs(dataJs, posts.filter((post) => !post.draft).length);
 
+  // 页面文案：content/site.json + 默认值 → dist/site.js
+  const siteCopy = await loadSiteCopy(root);
+  const siteJs = buildSiteJs(siteCopy);
+  // 给手机改字页面用的字段说明（分组、默认值、当前值）
+  const copyJson = `${JSON.stringify(
+    { groups: publicSiteGroups(), defaults: SITE_DEFAULTS, copy: siteCopy },
+    null,
+    2
+  )}\n`;
+
   await fs.rm(target, { recursive: true, force: true });
   await fs.mkdir(target, { recursive: true });
 
@@ -213,16 +224,21 @@ export async function buildSite({ root = REPO_ROOT, outDir = "dist", quiet = fal
   }
 
   await fs.writeFile(path.join(target, "data.js"), dataJs, "utf8");
+  await fs.writeFile(path.join(target, "site.js"), siteJs, "utf8");
+  await fs.writeFile(path.join(target, "copy.json"), copyJson, "utf8");
 
   const result = {
     outDir: target,
     posts: posts.filter((post) => !post.draft).length,
     drafts: posts.filter((post) => post.draft).length,
+    copyFields: Object.keys(siteCopy).length,
     ms: Date.now() - started,
   };
 
   if (!quiet) {
-    console.log(`构建完成：${result.posts} 篇文章，${result.drafts} 篇草稿，用时 ${result.ms}ms`);
+    console.log(
+      `构建完成：${result.posts} 篇文章，${result.drafts} 篇草稿，${result.copyFields} 条页面文案，用时 ${result.ms}ms`
+    );
     console.log(`输出目录：${path.relative(root, target)}`);
   }
   return result;

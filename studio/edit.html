@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e9">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>改页面文字 — Ragic</title>
+<style>
+  :root {
+    --paper: #f6f2e9;
+    --paper-deep: #eee8db;
+    --surface: #fbf8f1;
+    --surface-soft: #f1ebdf;
+    --ink: #1a1c18;
+    --ink-soft: #33352f;
+    --muted: #6c6d64;
+    --line: rgb(26 28 24 / 14%);
+    --line-strong: rgb(26 28 24 / 26%);
+    --accent: #e8512a;
+    --accent-deep: #c63f1c;
+    --forest: #173b2c;
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --font-sans: "Inter", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    --shell: min(720px, 100%);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    padding-bottom: calc(92px + var(--safe-b));
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: var(--paper-deep); padding: 1px 5px; border-radius: 5px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; font-weight: 700; letter-spacing: -0.02em; font-size: 17px; }
+  .brand span { color: var(--accent); }
+  .brand small { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.08em; }
+
+  .ghost {
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .ghost:active { background: var(--paper-deep); }
+
+  .shell { width: var(--shell); max-width: 100%; margin: 0 auto; padding: 18px 18px 8px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    box-shadow: 0 24px 60px -44px rgb(23 59 44 / 40%);
+  }
+  .card h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .card p { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; }
+
+  .field { display: block; margin-bottom: 18px; }
+  .field > span { display: block; font-size: 12px; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+  .input, .textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .input:focus, .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(232 81 42 / 14%);
+  }
+  .textarea { resize: none; min-height: 0; line-height: 1.65; overflow: hidden; }
+
+  .primary {
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 18px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    transition: transform 140ms ease, background 140ms ease;
+  }
+  .primary:active { transform: scale(0.985); background: var(--accent-deep); }
+  .primary[disabled] { opacity: 0.55; }
+
+  .error { color: var(--accent-deep); font-size: 13px; margin: 12px 0 0; min-height: 18px; }
+  .warn { background: #f5e3d7; color: #7a3a1c; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; }
+
+  details { margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
+  summary { cursor: pointer; color: var(--accent-deep); font-weight: 600; }
+  details ol { padding-left: 20px; margin: 12px 0; }
+  details li { margin-bottom: 6px; }
+  .button-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--accent-deep);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .who { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .lead { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+
+  .group { margin-bottom: 28px; }
+  .group-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .group-title strong { font-size: 15px; letter-spacing: -0.01em; color: var(--ink); font-weight: 650; }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+  .done {
+    background: #e7efe4;
+    border: 1px solid #c9dcc2;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #274a20;
+    margin-bottom: 18px;
+  }
+  .done a { color: #1c5a12; }
+
+  .actionbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    gap: 10px;
+    padding: 12px 18px calc(12px + var(--safe-b));
+    background: linear-gradient(to top, var(--paper) 70%, rgb(246 242 233 / 0%));
+    border-top: 1px solid var(--line);
+    z-index: 20;
+  }
+  .actionbar .primary { flex: 1.5; }
+  .actionbar .ghost { flex: 1; justify-content: center; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + var(--safe-b));
+    transform: translate(-50%, 20px);
+    background: var(--forest);
+    color: #f6f2e9;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease;
+    z-index: 60;
+    max-width: calc(100vw - 40px);
+    text-align: center;
+  }
+  #toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="ghost" href="/" target="_blank" rel="noopener">看站点</a>
+  <div class="brand">ragic<span>.</span><small>改字</small></div>
+  <button class="ghost" id="signout" hidden>退出</button>
+</header>
+
+<main class="shell">
+  <noscript>
+    <p class="warn" style="margin-top:18px">这个页面需要 JavaScript 才能用，请在浏览器设置里打开。</p>
+  </noscript>
+
+  <section class="card" id="setup" hidden>
+    <h1>先连上 GitHub</h1>
+    <p>这个页面直接改仓库里的 <code>content/site.json</code>，提交后 GitHub Actions 会自动发布。不需要服务器后台。</p>
+    <p class="warn">令牌只存在这台手机的浏览器里，不会发给别人。用公共手机时记得点「退出」。</p>
+
+    <label class="field">
+      <span>GitHub 令牌</span>
+      <input class="input" id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+
+    <button class="primary" id="connect">连接</button>
+    <p class="error" id="setup-error" role="alert"></p>
+
+    <details>
+      <summary>怎么创建令牌（一次就够）</summary>
+      <ol>
+        <li>点下面的链接，登录 GitHub；</li>
+        <li>Note 随便填，比如“Ragic 手机改字”，Expiration 选 90 天；</li>
+        <li>勾选 <strong>repo</strong>；</li>
+        <li>点 Generate token，复制那一串，粘贴到上面。</li>
+      </ol>
+      <a class="button-link" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Ragic%20%E6%89%8B%E6%9C%BA%E6%94%B9%E5%AD%97" target="_blank" rel="noopener">去创建令牌 ↗</a>
+      <p class="hint">想更保险可以用 Fine-grained token：只勾这一个仓库的 Contents 读写。</p>
+    </details>
+  </section>
+
+  <section id="editor" hidden>
+    <p class="who" id="who"></p>
+    <p class="lead">改完点底部「提交修改」，GitHub Actions 会自动发布，大约 1 分钟后网站更新。</p>
+    <div class="done" id="done" hidden>
+      <strong>已提交。</strong>
+      <span id="done-text">正在等 GitHub 构建，约 1 分钟。</span>
+      <a href="https://github.com/Zacklin1/zacklin/actions" target="_blank" rel="noopener">看部署进度 ↗</a>
+    </div>
+    <div id="fields"></div>
+  </section>
+
+  <section class="card" id="fatal" hidden>
+    <h1>打不开</h1>
+    <p id="fatal-text"></p>
+    <p class="hint">如果站点刚更新，刷新一下再试。</p>
+  </section>
+</main>
+
+<div class="actionbar" id="bar" hidden>
+  <button class="ghost" id="reload" type="button">重新载入</button>
+  <button class="primary" id="submit" type="button">提交修改</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var REPO = "Zacklin1/zacklin";
+  var FILE = "content/site.json";
+  var BRANCH = "main";
+  var TOKEN_KEY = "ragic.gh_token";
+  var API = "https://api.github.com";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var schema = null;       // { groups, defaults }
+  var sha = "";            // 当前文件 sha
+  var token = "";
+  var dirty = false;
+  var busy = false;
+  var toastTimer = null;
+
+  /* ---------- 小工具 ---------- */
+
+  function toast(message) {
+    var element = $("toast");
+    element.textContent = message;
+    element.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { element.classList.remove("is-show"); }, 3600);
+  }
+
+  function encodeBase64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var binary = "";
+    for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  }
+
+  function decodeBase64(value) {
+    var binary = atob(String(value || "").replace(/\s+/g, ""));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function parseOverrides(fileContent) {
+    try {
+      var parsed = JSON.parse(decodeBase64(fileContent));
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function friendly(status, data) {
+    if (status === 401) return "令牌无效或已过期，请重新填一个";
+    if (status === 403) return "令牌没有权限，需要这个仓库的 Contents 读写权限";
+    if (status === 404) return "找不到仓库或文件，令牌可能看不到这个仓库";
+    if (status === 409 || status === 422) return "仓库刚被改过，请点「重新载入」再提交";
+    return (data && data.message) || "请求失败（" + status + "）";
+  }
+
+  function gh(path, options) {
+    var settings = options || {};
+    var headers = {
+      authorization: "Bearer " + token,
+      accept: "application/vnd.github+json"
+    };
+    if (settings.body) headers["content-type"] = "application/json";
+
+    return fetch(API + path, {
+      method: settings.method || "GET",
+      headers: headers,
+      body: settings.body,
+      cache: "no-store"
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (data) {
+        if (!response.ok) {
+          var error = new Error(friendly(response.status, data));
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      });
+    }).catch(function (error) {
+      if (error && error.status) throw error;
+      throw new Error("连不上 GitHub，检查一下网络再试");
+    });
+  }
+
+  /* ---------- 页面状态 ---------- */
+
+  function show(name) {
+    $("setup").hidden = name !== "setup";
+    $("editor").hidden = name !== "editor";
+    $("fatal").hidden = name !== "fatal";
+    $("bar").hidden = name !== "editor";
+    $("signout").hidden = name !== "editor";
+  }
+
+  function fatal(message) {
+    $("fatal-text").textContent = message;
+    show("fatal");
+  }
+
+  /* ---------- 字段说明 ---------- */
+
+  function loadSchema() {
+    var candidates = ["/copy.json", "copy.json", "../copy.json"];
+    var stamp = "?v=" + Date.now();
+    return candidates.reduce(function (promise, url) {
+      return promise.then(function (found) {
+        if (found) return found;
+        return fetch(url + stamp, { cache: "no-store" })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (json) {
+            return json && Array.isArray(json.groups) ? json : null;
+          })
+          .catch(function () { return null; });
+      });
+    }, Promise.resolve(null));
+  }
+
+  /* ---------- 渲染 ---------- */
+
+  function render(values) {
+    var container = $("fields");
+    container.innerHTML = "";
+
+    schema.groups.forEach(function (group) {
+      var section = document.createElement("section");
+      section.className = "group";
+
+      var head = document.createElement("div");
+      head.className = "group-title";
+      var title = document.createElement("strong");
+      title.textContent = group.title;
+      head.appendChild(title);
+      section.appendChild(head);
+
+      if (group.note) {
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = group.note;
+        note.style.margin = "0 0 12px";
+        section.appendChild(note);
+      }
+
+      group.fields.forEach(function (field) {
+        var label = document.createElement("label");
+        label.className = "field";
+
+        var caption = document.createElement("span");
+        caption.textContent = field.label;
+        label.appendChild(caption);
+
+        var control;
+        if (field.multiline) {
+          control = document.createElement("textarea");
+          control.rows = 2;
+          control.className = "textarea";
+        } else {
+          control = document.createElement("input");
+          control.type = "text";
+          control.className = "input";
+        }
+        control.value = values[field.key] || "";
+        control.maxLength = field.max;
+        control.dataset.key = field.key;
+        control.dataset.max = String(field.max);
+        control.dataset.label = field.label;
+        label.appendChild(control);
+
+        if (field.hint) {
+          var hint = document.createElement("p");
+          hint.className = "hint";
+          hint.textContent = field.hint;
+          label.appendChild(hint);
+        }
+
+        section.appendChild(label);
+      });
+
+      container.appendChild(section);
+    });
+
+    container.querySelectorAll("textarea[data-key]").forEach(autosize);
+    dirty = false;
+    updateSubmit();
+  }
+
+  function autosize(field) {
+    field.style.height = "auto";
+    field.style.height = field.scrollHeight + 2 + "px";
+  }
+
+  function collect() {
+    var values = {};
+    $("fields").querySelectorAll("[data-key]").forEach(function (field) {
+      values[field.dataset.key] = field.value;
+    });
+    return values;
+  }
+
+  function validate(values) {
+    var fields = [];
+    schema.groups.forEach(function (group) {
+      group.fields.forEach(function (field) { fields.push(field); });
+    });
+
+    for (var i = 0; i < fields.length; i += 1) {
+      var field = fields[i];
+      var value = String(values[field.key] || "").replace(/\r\n?/g, "\n").trim();
+      if (!value) return "「" + field.label + "」不能为空";
+      if (value.length > field.max) return "「" + field.label + "」最多 " + field.max + " 个字";
+      if (field.key === "contact.email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        return "邮箱地址格式不对";
+      }
+    }
+    return "";
+  }
+
+  function updateSubmit() {
+    var button = $("submit");
+    button.textContent = dirty ? "提交修改 ●" : "提交修改";
+  }
+
+  /* ---------- 读取与保存 ---------- */
+
+  function readFile() {
+    return gh("/repos/" + REPO + "/contents/" + FILE + "?ref=" + BRANCH)
+      .then(function (file) {
+        sha = file.sha || "";
+        return parseOverrides(file.content);
+      });
+  }
+
+  function readFileOrEmpty() {
+    return readFile().catch(function (error) {
+      if (error.status !== 404) throw error;
+      sha = "";
+      return {};
+    });
+  }
+
+  function enterEditor(overrides) {
+    var values = {};
+    Object.keys(schema.defaults).forEach(function (key) {
+      values[key] = schema.defaults[key];
+    });
+    Object.keys(overrides).forEach(function (key) {
+      if (key in values && typeof overrides[key] === "string") values[key] = overrides[key];
+    });
+    $("done").hidden = true;
+    render(values);
+    show("editor");
+  }
+
+  function connect() {
+    var value = $("token").value.trim();
+    if (!value) {
+      $("setup-error").textContent = "先粘贴令牌";
+      return;
+    }
+
+    var button = $("connect");
+    button.disabled = true;
+    button.textContent = "连接中…";
+    $("setup-error").textContent = "";
+
+    schemaPromise
+      .then(function (loaded) {
+        if (!loaded) throw new Error("页面还没准备好，刷新一下");
+        token = value;
+        return gh("/user");
+      })
+      .then(function (user) {
+        localStorage.setItem(TOKEN_KEY, token);
+        $("who").textContent = "已连接 GitHub：" + user.login;
+        return readFileOrEmpty();
+      })
+      .then(function (overrides) {
+        $("token").value = "";
+        enterEditor(overrides);
+      })
+      .catch(function (error) {
+        token = "";
+        $("setup-error").textContent = error.message;
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "连接";
+      });
+  }
+
+  function reload() {
+    if (!token) return;
+    if (dirty && !confirm("放弃这次修改，重新载入？")) return;
+    $("done").hidden = true;
+    $("reload").disabled = true;
+    readFile()
+      .then(function (overrides) { enterEditor(overrides); toast("已重新载入"); })
+      .catch(function (error) {
+        if (error.status === 401) {
+          token = "";
+          localStorage.removeItem(TOKEN_KEY);
+          $("setup-error").textContent = error.message;
+          show("setup");
+          return;
+        }
+        toast(error.message);
+      })
+      .then(function () { $("reload").disabled = false; });
+  }
+
+  function submit() {
+    if (busy) return;
+
+    var values = collect();
+    var problem = validate(values);
+    if (problem) {
+      toast(problem);
+      return;
+    }
+
+    var overrides = {};
+    Object.keys(values).forEach(function (key) {
+      var value = values[key].replace(/\r\n?/g, "\n").trim();
+      if (value !== schema.defaults[key]) overrides[key] = value;
+    });
+
+    busy = true;
+    var button = $("submit");
+    button.disabled = true;
+    button.textContent = "提交中…";
+
+    var body = {
+      message: "content: 更新页面文案（手机）",
+      content: encodeBase64(JSON.stringify(overrides, null, 2) + "\n"),
+      branch: BRANCH
+    };
+    if (sha) body.sha = sha;
+
+    gh("/repos/" + REPO + "/contents/" + FILE, {
+      method: "PUT",
+      body: JSON.stringify(body)
+    })
+      .then(function (result) {
+        sha = (result.content && result.content.sha) || sha;
+        dirty = false;
+        updateSubmit();
+        $("done").hidden = false;
+        $("done-text").textContent = "正在等 GitHub 构建，约 1 分钟后网站更新。";
+        toast("已提交");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function (error) {
+        if (error.status === 401) {
+          token = "";
+          localStorage.removeItem(TOKEN_KEY);
+          $("setup-error").textContent = error.message;
+          show("setup");
+          return;
+        }
+        toast(error.message);
+      })
+      .then(function () {
+        busy = false;
+        button.disabled = false;
+        updateSubmit();
+      });
+  }
+
+  /* ---------- 事件 ---------- */
+
+  $("connect").addEventListener("click", connect);
+  $("token").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") connect();
+  });
+
+  $("signout").addEventListener("click", function () {
+    if (!confirm("清除这台手机上保存的令牌？")) return;
+    localStorage.removeItem(TOKEN_KEY);
+    token = "";
+    sha = "";
+    $("who").textContent = "";
+    show("setup");
+  });
+
+  $("fields").addEventListener("input", function (event) {
+    var field = event.target.closest("[data-key]");
+    if (!field) return;
+    dirty = true;
+    updateSubmit();
+    if (field.tagName === "TEXTAREA") autosize(field);
+  });
+
+  $("reload").addEventListener("click", reload);
+  $("submit").addEventListener("click", submit);
+
+  window.addEventListener("beforeunload", function (event) {
+    if (dirty) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
+  /* ---------- 启动 ---------- */
+
+  var schemaPromise = null;
+
+  function start() {
+    token = localStorage.getItem(TOKEN_KEY) || "";
+
+    schemaPromise = loadSchema().then(function (loaded) {
+      if (!loaded) {
+        fatal("站点上找不到 copy.json，说明这次改动还没部署成功。先等 GitHub Actions 跑完，再刷新。");
+        return null;
+      }
+      schema = loaded;
+      return loaded;
+    });
+
+    schemaPromise.then(function (loaded) {
+      if (!loaded) return;
+
+      if (!token) {
+        show("setup");
+        return;
+      }
+
+      gh("/user")
+        .then(function (user) {
+          $("who").textContent = "已连接 GitHub：" + user.login;
+          return readFileOrEmpty();
+        })
+        .then(function (overrides) { enterEditor(overrides); })
+        .catch(function (error) {
+          if (error.status === 401) {
+            token = "";
+            localStorage.removeItem(TOKEN_KEY);
+            $("setup-error").textContent = error.message;
+            show("setup");
+            return;
+          }
+          fatal(error.message);
+        });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

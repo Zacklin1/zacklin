@@ -18,6 +18,72 @@
   };
 
   /* ---------------------------------------------------------
+     Site copy（页面文案，可在手机后台修改）
+     --------------------------------------------------------- */
+
+  const DEFAULT_CONTACT_EMAIL = "b12342008080227@163.com";
+  let contactEmail = DEFAULT_CONTACT_EMAIL;
+
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[character]);
+
+  /** 只认三种轻标记：换行、**粗体**、==高亮==，其余一律转义。 */
+  function renderCopy(text) {
+    return escapeHtml(text)
+      .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/==([^=\n]+)==/g, '<span class="highlight">$1</span>')
+      .replace(/\n/g, "<br>");
+  }
+
+  function applySiteCopy() {
+    const copy = typeof SITE_COPY === "object" && SITE_COPY ? SITE_COPY : {};
+
+    document.querySelectorAll("[data-copy]").forEach((element) => {
+      const value = copy[element.dataset.copy];
+      if (typeof value === "string" && value.trim()) {
+        element.innerHTML = renderCopy(value);
+      }
+    });
+
+    document.querySelectorAll("[data-copy-placeholder]").forEach((element) => {
+      const value = copy[element.dataset.copyPlaceholder];
+      if (typeof value === "string" && value) element.placeholder = value;
+    });
+
+    const email = copy["contact.email"];
+    if (typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      contactEmail = email;
+      document.querySelectorAll("[data-copy-email]").forEach((element) => {
+        if (element.tagName === "A") {
+          const subject = element.dataset.copyEmailSubject;
+          element.href = subject
+            ? `mailto:${email}?subject=${encodeURIComponent(subject)}`
+            : `mailto:${email}`;
+        } else {
+          element.textContent = email;
+        }
+      });
+    }
+
+    if (document.body.dataset.page !== "home") return;
+
+    const title = copy["meta.title"];
+    if (typeof title === "string" && title.trim()) document.title = title.trim();
+
+    const description = document.querySelector('meta[name="description"]');
+    const summary = copy["meta.description"];
+    if (description && typeof summary === "string" && summary.trim()) {
+      description.content = summary.trim();
+    }
+  }
+
+  /* ---------------------------------------------------------
      Home
      --------------------------------------------------------- */
 
@@ -343,7 +409,6 @@
      Contact chooser (首页“写封信”)
      --------------------------------------------------------- */
 
-  const CONTACT_EMAIL = "b12342008080227@163.com";
   const QQ_MAIL_WEB = "https://mail.qq.com/";
 
   function openQqMail() {
@@ -414,10 +479,10 @@
         if (action === "copy") {
           let copied = false;
           try {
-            await navigator.clipboard.writeText(CONTACT_EMAIL);
+            await navigator.clipboard.writeText(contactEmail);
             copied = true;
           } catch {
-            copied = legacyCopy(CONTACT_EMAIL);
+            copied = legacyCopy(contactEmail);
           }
 
           if (copyLabel) {
@@ -447,6 +512,7 @@
     `;
   }
 
+  applySiteCopy();
   setYear();
   setupContact();
 
