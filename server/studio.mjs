@@ -436,7 +436,9 @@ async function route(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const pathname = decodeURIComponent(url.pathname);
   const method = req.method || "GET";
-  const ip = req.socket.remoteAddress || "unknown";
+  // Nginx 反代时 remoteAddress 永远是 127.0.0.1，限流要按真实客户端 IP 算
+  const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = forwarded || req.socket.remoteAddress || "unknown";
 
   if (!pathname.startsWith("/api/")) {
     await serveStatic(req, res, pathname);
