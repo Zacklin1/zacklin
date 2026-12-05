@@ -5,7 +5,9 @@
   var FILE = "content/site.json";
   var BRANCH = "main";
   var TOKEN_KEY = "ragic.gh_token";
-  var API = "https://api.github.com";
+  // 两个入口：直连 GitHub（需要 CSP 放行），或站点的同源代理 /gh/（CSP 只允许同源时用）
+  var API_BASES = ["https://api.github.com", "/gh"];
+  var apiBase = 0;
 
   var $ = function (id) { return document.getElementById(id); };
   var schema = null;       // { groups, defaults }
@@ -61,20 +63,38 @@
 
   function gh(path, options) {
     var settings = options || {};
-    var headers = {
-      authorization: "Bearer " + token,
-      accept: "application/vnd.github+json"
-    };
+    var headers = { accept: "application/vnd.github+json" };
+    if (token) headers.authorization = "Bearer " + token;
     if (settings.body) headers["content-type"] = "application/json";
 
-    return fetch(API + path, {
+    return fetch(API_BASES[apiBase] + path, {
       method: settings.method || "GET",
       headers: headers,
       body: settings.body,
       cache: "no-store"
     }).then(function (response) {
-      return response.json().catch(function () { return null; }).then(function (data) {
+      var type = response.headers.get("content-type") || "";
+      return response.text().then(function (text) {
+        var data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch (error) {
+          data = null;
+        }
+
         if (!response.ok) {
+          // 代理没配好时 /gh/ 会返回站点的 404 HTML，这时换下一个入口
+          var proxyMissing = response.status === 404 && type.indexOf("json") === -1;
+          if (proxyMissing) {
+            if (apiBase + 1 < API_BASES.length) {
+              apiBase += 1;
+              return gh(path, settings);
+            }
+            throw new Error(
+              "服务器的 /gh 代理还没配置。按说明在 nginx 加 location /gh/，或在 CSP 里放行 api.github.com。"
+            );
+          }
+
           var error = new Error(friendly(response.status, data));
           error.status = response.status;
           throw error;
@@ -83,6 +103,11 @@
       });
     }).catch(function (error) {
       if (error && error.status) throw error;
+      // 网络层失败（含被 CSP 拦截）：换下一个入口再试一次
+      if (apiBase + 1 < API_BASES.length) {
+        apiBase += 1;
+        return gh(path, settings);
+      }
       throw new Error(cspBlocked || "连不上 GitHub，检查一下网络再试");
     });
   }
@@ -415,7 +440,7 @@
 
   /* ---------- 启动 ---------- */
 
-  var VERSION = "2026-12-06.2";
+  var VERSION = "2026-12-06.3";
   var schemaPromise = null;
 
   function readToken() {
@@ -522,13 +547,12 @@
     reportError("页面出错了：" + (event.message || "未知错误") + "（" + VERSION + "）");
   });
 
-  // 如果服务器的 CSP 不让访问 GitHub API，直接把原因写在页面上
+  // 如果服务器的 CSP 不让访问 GitHub API，先记下来；只有连 /gh 代理也不可用时才会显示
   var cspBlocked = "";
   document.addEventListener("securitypolicyviolation", function (event) {
     if ((event.blockedURI || "").indexOf("api.github.com") !== -1) {
       cspBlocked =
-        "网站的 CSP 安全策略不允许访问 api.github.com。请在服务器 nginx 的 connect-src 里加上 https://api.github.com，重载后重试。";
-      reportError(cspBlocked);
+        "网站的 CSP 不允许直接访问 api.github.com，服务器上的 /gh 代理也没配置好。二选一：在 CSP 的 connect-src 里加 https://api.github.com，或者按说明在 nginx 加 /gh 反向代理。";
     }
   }, true);
 

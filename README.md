@@ -121,6 +121,10 @@ push 到 `main`，GitHub Actions 自动构建部署，大约 1 分钟后线上�
 > 为什么不复用写作后台？写作后台需要 Nginx 把 `/api/` 反代到本机 Node 服务；这个改字页面是纯静态的，
 > 不依赖后台是否在跑，服务器换机器、服务挂了也照样能用。
 
+> 站点若开了 CSP（`connect-src 'self'`，浏览器禁止页面直连 `api.github.com`），把
+> `deploy/nginx.conf.example` 里的 `location ^~ /gh/` 段加进 nginx，页面会自动改走
+> `https://ragic.cn/gh/...` 这个同源代理，不需要动 CSP。两条路只要通一条就能用。
+
 ### 第一次用：创建令牌
 
 1. 打开 <https://github.com/settings/tokens/new?scopes=repo&description=Ragic%20手机改字>；

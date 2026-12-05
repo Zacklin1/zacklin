@@ -79,6 +79,26 @@ server {
         add_header Cache-Control "no-store" always;
     }
 
+    # ---------- 手机改字页面：同源代理 GitHub API ----------
+    # 站点的 CSP 是 connect-src 'self'，浏览器不允许页面直接访问 api.github.com，
+    # 所以由 nginx 代转到 GitHub；只有 /gh/ 前缀会被转发。
+    # 配好后手机页面会自动改走 /gh/，不需要动 CSP。
+    location ^~ /gh/ {
+        limit_except GET PUT { deny all; }
+
+        proxy_pass https://api.github.com/;
+        proxy_http_version 1.1;
+        proxy_set_header Host api.github.com;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header Accept "application/vnd.github+json";
+        proxy_set_header User-Agent "ragic-studio";
+        proxy_ssl_server_name on;
+        proxy_set_header Connection "";
+        proxy_read_timeout 30s;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+    }
+
     # ---------- 上传的图片：长缓存 ----------
     location ^~ /assets/uploads/ {
         expires 30d;
