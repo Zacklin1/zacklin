@@ -212,7 +212,7 @@
     <p class="warn" style="margin-top:18px">这个页面需要 JavaScript 才能用，请在浏览器设置里打开。</p>
   </noscript>
 
-  <section class="card" id="setup" hidden>
+  <section class="card" id="setup">
     <h1>先连上 GitHub</h1>
     <p>这个页面直接改仓库里的 <code>content/site.json</code>，提交后 GitHub Actions 会自动发布。不需要服务器后台。</p>
     <p class="warn">令牌只存在这台手机的浏览器里，不会发给别人。用公共手机时记得点「退出」。</p>
@@ -222,7 +222,8 @@
       <input class="input" id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
 
-    <button class="primary" id="connect">连接</button>
+    <button class="primary" id="connect" disabled>正在加载…</button>
+    <p class="hint" id="boot-hint">正在加载编辑器，稍等一下。（如果一直停在这里，检查浏览器是否禁用了 JavaScript）</p>
     <p class="error" id="setup-error" role="alert"></p>
 
     <details>
@@ -236,6 +237,8 @@
       <a class="button-link" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Ragic%20%E6%89%8B%E6%9C%BA%E6%94%B9%E5%AD%97" target="_blank" rel="noopener">去创建令牌 ↗</a>
       <p class="hint">想更保险可以用 Fine-grained token：只勾这一个仓库的 Contents 读写。</p>
     </details>
+
+    <p class="hint" id="version"></p>
   </section>
 
   <section id="editor" hidden>
@@ -249,11 +252,6 @@
     <div id="fields"></div>
   </section>
 
-  <section class="card" id="fatal" hidden>
-    <h1>打不开</h1>
-    <p id="fatal-text"></p>
-    <p class="hint">如果站点刚更新，刷新一下再试。</p>
-  </section>
 </main>
 
 <div class="actionbar" id="bar" hidden>
@@ -355,15 +353,10 @@
   function show(name) {
     $("setup").hidden = name !== "setup";
     $("editor").hidden = name !== "editor";
-    $("fatal").hidden = name !== "fatal";
     $("bar").hidden = name !== "editor";
     $("signout").hidden = name !== "editor";
   }
 
-  function fatal(message) {
-    $("fatal-text").textContent = message;
-    show("fatal");
-  }
 
   /* ---------- 字段说明 ---------- */
 
@@ -537,17 +530,18 @@
         return gh("/user");
       })
       .then(function (user) {
-        localStorage.setItem(TOKEN_KEY, token);
+        var saved = saveToken(token);
         $("who").textContent = "已连接 GitHub：" + user.login;
-        return readFileOrEmpty();
-      })
-      .then(function (overrides) {
-        $("token").value = "";
-        enterEditor(overrides);
+        return readFileOrEmpty().then(function (overrides) {
+          $("token").value = "";
+          enterEditor(overrides);
+          if (!saved) toast("浏览器不让保存令牌：这次能用，下次打开要重新粘贴");
+        });
       })
       .catch(function (error) {
         token = "";
         $("setup-error").textContent = error.message;
+        show("setup");
       })
       .then(function () {
         button.disabled = false;
@@ -565,7 +559,7 @@
       .catch(function (error) {
         if (error.status === 401) {
           token = "";
-          localStorage.removeItem(TOKEN_KEY);
+          forgetToken();
           $("setup-error").textContent = error.message;
           show("setup");
           return;
@@ -619,7 +613,7 @@
       .catch(function (error) {
         if (error.status === 401) {
           token = "";
-          localStorage.removeItem(TOKEN_KEY);
+          forgetToken();
           $("setup-error").textContent = error.message;
           show("setup");
           return;
@@ -642,7 +636,7 @@
 
   $("signout").addEventListener("click", function () {
     if (!confirm("清除这台手机上保存的令牌？")) return;
-    localStorage.removeItem(TOKEN_KEY);
+    forgetToken();
     token = "";
     sha = "";
     $("who").textContent = "";
@@ -669,46 +663,117 @@
 
   /* ---------- 启动 ---------- */
 
+  var VERSION = "2026-12-05.2";
   var schemaPromise = null;
 
-  function start() {
-    token = localStorage.getItem(TOKEN_KEY) || "";
+  function readToken() {
+    try {
+      return window.localStorage.getItem(TOKEN_KEY) || "";
+    } catch (error) {
+      return "";
+    }
+  }
 
-    schemaPromise = loadSchema().then(function (loaded) {
-      if (!loaded) {
-        fatal("站点上找不到 copy.json，说明这次改动还没部署成功。先等 GitHub Actions 跑完，再刷新。");
+  function saveToken(value) {
+    try {
+      window.localStorage.setItem(TOKEN_KEY, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function forgetToken() {
+    try {
+      window.localStorage.removeItem(TOKEN_KEY);
+    } catch (error) {
+      /* 浏览器禁用存储时忽略 */
+    }
+  }
+
+  function reportError(message) {
+    if (!$("editor").hidden) {
+      toast(message);
+      return;
+    }
+    $("setup-error").textContent = message;
+    show("setup");
+  }
+
+  function resume() {
+    gh("/user")
+      .then(function (user) {
+        $("who").textContent = "已连接 GitHub：" + user.login;
+        return readFileOrEmpty();
+      })
+      .then(function (overrides) { enterEditor(overrides); })
+      .catch(function (error) {
+        if (error.status === 401) {
+          token = "";
+          forgetToken();
+          $("setup-error").textContent = error.message;
+          show("setup");
+          return;
+        }
+        reportError(error.message);
+      });
+  }
+
+  function start() {
+    $("version").textContent = "页面版本 " + VERSION;
+    token = readToken();
+
+    var inWeChat = /MicroMessenger|QQ\//i.test(navigator.userAgent);
+    var wechatHint = "你像是在微信 / QQ 里打开的：点右上角 ⋯ → 在浏览器中打开，令牌和跳转才正常。";
+    if (inWeChat) $("boot-hint").textContent = wechatHint;
+
+    if (typeof window.fetch !== "function") {
+      $("boot-hint").textContent = "";
+      $("setup-error").textContent = "这个浏览器太旧（不支持 fetch）。请用最新版 Chrome 或 Safari 打开。";
+      return;
+    }
+
+    schemaPromise = loadSchema()
+      .then(function (loaded) {
+        if (!loaded) {
+          $("boot-hint").textContent = "";
+          $("setup-error").textContent =
+            "加载 copy.json 失败：站点资源还没部署好，或者被网络拦截。等一分钟刷新再试。";
+          return null;
+        }
+        schema = loaded;
+        $("boot-hint").textContent = inWeChat
+          ? wechatHint
+          : "令牌只保存在这台手机的浏览器里，不会发给别人。";
+        $("connect").disabled = false;
+        $("connect").textContent = "连接";
+        return loaded;
+      })
+      .catch(function (error) {
+        $("boot-hint").textContent = "";
+        $("setup-error").textContent = "加载失败：" + ((error && error.message) || error);
         return null;
-      }
-      schema = loaded;
-      return loaded;
-    });
+      });
 
     schemaPromise.then(function (loaded) {
       if (!loaded) return;
-
       if (!token) {
         show("setup");
         return;
       }
-
-      gh("/user")
-        .then(function (user) {
-          $("who").textContent = "已连接 GitHub：" + user.login;
-          return readFileOrEmpty();
-        })
-        .then(function (overrides) { enterEditor(overrides); })
-        .catch(function (error) {
-          if (error.status === 401) {
-            token = "";
-            localStorage.removeItem(TOKEN_KEY);
-            $("setup-error").textContent = error.message;
-            show("setup");
-            return;
-          }
-          fatal(error.message);
-        });
+      resume();
     });
   }
+
+  window.addEventListener("error", function (event) {
+    reportError("页面出错了：" + (event.message || "未知错误") + "（" + VERSION + "）");
+  });
+
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    reportError("页面出错了：" + ((reason && reason.message) || reason || "未知错误") + "（" + VERSION + "）");
+  });
+
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
