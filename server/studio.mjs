@@ -32,6 +32,12 @@ import {
   dateLabel,
 } from "../scripts/build.mjs";
 import { renderMarkdown } from "../scripts/markdown.mjs";
+import {
+  SITE_DEFAULTS,
+  loadSiteCopy,
+  saveSiteCopy,
+  publicSiteGroups,
+} from "../scripts/site-copy.mjs";
 
 const execFileAsync = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -489,6 +495,33 @@ async function route(req, res) {
     } catch {
       fail(res, 404, "文章不存在");
     }
+    return;
+  }
+
+  /* ---- 页面文案：读 ---- */
+  if (pathname === "/api/copy" && method === "GET") {
+    json(res, 200, {
+      ok: true,
+      groups: publicSiteGroups(),
+      defaults: SITE_DEFAULTS,
+      copy: await loadSiteCopy(REPO_ROOT),
+    });
+    return;
+  }
+
+  /* ---- 页面文案：存 + 立即发布到线上 ---- */
+  if (pathname === "/api/copy" && method === "POST") {
+    const input = await readJson(req);
+    const payload = input && input.copy && typeof input.copy === "object" ? input.copy : input || {};
+    const saved = await saveSiteCopy(REPO_ROOT, payload);
+
+    if (saved.errors && saved.errors.length) {
+      json(res, 400, { ok: false, errors: saved.errors, error: saved.errors[0] });
+      return;
+    }
+
+    const result = await publish({ message: "content: 更新页面文案", syncSite: true });
+    json(res, 200, { ok: true, published: true, pushed: result.pushed, copy: saved.copy });
     return;
   }
 

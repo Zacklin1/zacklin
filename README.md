@@ -16,6 +16,7 @@ ragic/
 ├─ server/studio.mjs       ← 写作后台服务（Node 内置模块，无依赖）
 ├─ studio/
 │  ├─ index.html           ← 手机写作后台界面
+│  ├─ copy.html / copy.js  ← 手机改页面文案（走服务器，保存即生效）
 │  └─ edit.html            ← 手机改字页面（纯静态，走 GitHub API）
 ├─ index.html              ← 首页（静态）
 ├─ article.html            ← 文章详情模板（读 ?id=）
@@ -112,6 +113,24 @@ sudo systemctl enable --now ragic-studio
 - 建议把页面「添加到主屏幕」，用起来接近原生 App
 
 ## 在手机上改网站上的文字
+
+### 方式一：走服务器，保存即生效（推荐）
+
+部署好写作后台后，手机打开 `https://ragic.cn/studio/copy.html`，输入密码，改完点「保存并生效」：
+
+```text
+手机 copy.html
+   ↓ POST /api/copy（带登录 cookie）
+server/studio.mjs 写 content/site.json
+   ↓ 立即 node build → .publish-tmp
+   ↓ 覆盖 SITE_ROOT（/var/www/ragic）
+   ↓ git commit && git push（保持仓库与线上一致）
+刷新首页即可看到
+```
+
+从点击保存到线上可见一般在 1 秒内；`html / js / css` 都是 `no-cache`，手机刷新不会拿到旧文件。
+
+### 方式二：纯静态，走 GitHub（服务器挂了也能用）
 
 打开 `https://ragic.cn/studio/edit.html`，粘贴一次 GitHub 令牌，之后就能像填表一样改首页和页脚上的文字。
 

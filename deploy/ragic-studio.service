@@ -4,12 +4,13 @@ After=network.target
 
 [Service]
 Type=simple
-# 改成你的实际路径和用户
+# 改成你的实际路径和用户（仓库检出目录 + 运行用户）
 WorkingDirectory=/var/www/ragic-repo
 ExecStart=/usr/bin/node server/studio.mjs
 Restart=on-failure
 RestartSec=3
-User=www-data
+User=deploy
+Group=deploy
 EnvironmentFile=/var/www/ragic-repo/.env
 
 # 基本加固
