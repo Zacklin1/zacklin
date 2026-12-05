@@ -212,6 +212,8 @@
     <p class="warn" style="margin-top:18px">这个页面需要 JavaScript 才能用，请在浏览器设置里打开。</p>
   </noscript>
 
+  <p class="warn" id="js-warn">页面脚本没有运行起来。请用手机自带浏览器打开（iPhone 用 Safari，安卓用 Chrome），不要用微信 / QQ / UC 的内置浏览器；如果用的是自带浏览器，检查是否装了什么拦截脚本的插件。</p>
+
   <section class="card" id="setup">
     <h1>先连上 GitHub</h1>
     <p>这个页面直接改仓库里的 <code>content/site.json</code>，提交后 GitHub Actions 会自动发布。不需要服务器后台。</p>
@@ -261,6 +263,9 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- 构建时由 scripts/build.mjs 换成真实的字段说明，页面不用再请求 copy.json -->
+<script id="copy-schema" type="application/json">__COPY_SCHEMA__</script>
+
 <script>
 (function () {
   "use strict";
@@ -278,6 +283,9 @@
   var dirty = false;
   var busy = false;
   var toastTimer = null;
+
+  // 脚本只要跑起来，就先撤掉「脚本没运行」的提示
+  if ($("js-warn")) $("js-warn").hidden = true;
 
   /* ---------- 小工具 ---------- */
 
@@ -361,6 +369,19 @@
   /* ---------- 字段说明 ---------- */
 
   function loadSchema() {
+    // 正常情况：字段说明已经由构建内嵌在页面里，不需要任何网络请求
+    var embedded = $("copy-schema");
+    var raw = embedded ? embedded.textContent.trim() : "";
+    if (raw && raw.charAt(0) === "{") {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.groups)) return Promise.resolve(parsed);
+      } catch (error) {
+        /* 解析失败就退回下面的网络兜底 */
+      }
+    }
+
+    // 兜底：直接双击打开仓库里的 studio/edit.html（没走构建）时
     var candidates = ["/copy.json", "copy.json", "../copy.json"];
     var stamp = "?v=" + Date.now();
     return candidates.reduce(function (promise, url) {
@@ -663,7 +684,7 @@
 
   /* ---------- 启动 ---------- */
 
-  var VERSION = "2026-12-05.2";
+  var VERSION = "2026-12-06.1";
   var schemaPromise = null;
 
   function readToken() {
@@ -720,7 +741,7 @@
   }
 
   function start() {
-    $("version").textContent = "页面版本 " + VERSION;
+    $("version").textContent = "页面版本 " + VERSION + " · " + String(navigator.userAgent).slice(0, 120);
     token = readToken();
 
     var inWeChat = /MicroMessenger|QQ\//i.test(navigator.userAgent);
@@ -738,13 +759,14 @@
         if (!loaded) {
           $("boot-hint").textContent = "";
           $("setup-error").textContent =
-            "加载 copy.json 失败：站点资源还没部署好，或者被网络拦截。等一分钟刷新再试。";
+            "字段说明没有加载出来：站点资源还没部署好，或者脚本被拦截了。刷新一次，还不行就换个浏览器。";
           return null;
         }
         schema = loaded;
         $("boot-hint").textContent = inWeChat
           ? wechatHint
-          : "令牌只保存在这台手机的浏览器里，不会发给别人。";
+          : "共 " + loaded.groups.reduce(function (sum, group) { return sum + group.fields.length; }, 0) +
+            " 项文案。令牌只保存在这台手机的浏览器里。";
         $("connect").disabled = false;
         $("connect").textContent = "连接";
         return loaded;
