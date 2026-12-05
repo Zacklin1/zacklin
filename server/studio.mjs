@@ -284,7 +284,8 @@ async function copyDir(from, to) {
 
 async function gitCommitAndPush(message) {
   const run = (args) => execFileAsync("git", args, { cwd: REPO_ROOT, timeout: 30_000 });
-  await run(["add", "-A", "content", "studio", "scripts", "assets"]);
+  // 用 add -A：assets/ 这类目录可能还不存在（第一次上传图片前），写死路径会让 git 报错
+  await run(["add", "-A"]);
   const status = await run(["status", "--porcelain"]);
   if (!status.stdout.trim()) return false;
   await run(["commit", "-m", message]);
