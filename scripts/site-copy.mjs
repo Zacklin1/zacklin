@@ -48,6 +48,8 @@ export const SITE_DEFAULTS = {
   "footer.tagline": "把技术写清楚，也把思考留下来。",
   "footer.note": "用 HTML、CSS 和一点好奇心手工搭建",
   "footer.brand": "Ragic",
+  "footer.icp": "浙ICP备2026107255号-1",
+  "footer.police": "",
 
   "contact.kicker": "/ 写封信",
   "contact.title": "选择发送方式",
@@ -118,6 +120,20 @@ export const SITE_GROUPS = [
       { key: "footer.tagline", label: "一句话签名", max: 60 },
       { key: "footer.note", label: "版权行右侧说明", max: 60 },
       { key: "footer.brand", label: "版权名", max: 40 },
+      {
+        key: "footer.icp",
+        label: "ICP 备案号",
+        max: 40,
+        optional: true,
+        hint: "页脚会显示成一个链接，指向工信部备案系统；留空则隐藏。",
+      },
+      {
+        key: "footer.police",
+        label: "公安备案号",
+        max: 60,
+        optional: true,
+        hint: "公安联网备案通过后填，例如「浙公网安备3302XXXXXXXX号」；留空则隐藏。",
+      },
     ],
   },
   {
@@ -192,6 +208,10 @@ export function validateSiteCopy(input) {
 
       const value = normalizeText(raw);
       if (!value) {
+        if (field.optional) {
+          copy[key] = "";
+          continue;
+        }
         errors.push(`${field.label}不能为空`);
         continue;
       }

@@ -56,6 +56,14 @@
       if (typeof value === "string" && value) element.placeholder = value;
     });
 
+    // 备案号这类“有值才显示、并且要带固定外链”的字段
+    document.querySelectorAll("[data-copy-href]").forEach((element) => {
+      const value = copy[element.dataset.copy];
+      const hasValue = typeof value === "string" && value.trim() !== "";
+      if (hasValue) element.href = element.dataset.copyHref;
+      element.hidden = !hasValue;
+    });
+
     const email = copy["contact.email"];
     if (typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       contactEmail = email;

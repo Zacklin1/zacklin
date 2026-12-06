@@ -1322,6 +1322,27 @@ p {
   letter-spacing: 0.04em;
 }
 
+.footer-filing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  color: #7d7a70;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.footer-filing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-filing a:hover {
+  color: var(--accent-deep);
+}
+
 /* ---------- Article ---------- */
 
 .reading-progress {
@@ -2169,6 +2190,10 @@ p {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .footer-filing {
+    gap: 4px 12px;
   }
 
   .article-main {
