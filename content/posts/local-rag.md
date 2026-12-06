@@ -6,7 +6,7 @@ date: 2026-11-11
 read: 3
 tags: ["RAG", "LLM2"]
 excerpt: "不接向量数据库，不引入编排框架，只用 Python、SQLite 和一个本地模型，把“文档问答”这件事跑通。"
-draft: true
+draft: false
 ---
 我想做一个“能回答问题”的本地知识库。需求很朴素：丢进去几十份 Markdown 和 PDF，然后用自然语言提问，答案要带上出处。
 
