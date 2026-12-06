@@ -54,6 +54,11 @@ server {
     # ---------- 写作后台：静态页 ----------
     # ^~ 让这些前缀优先于下面的正则 location，否则 /studio/index.html
     # 会被 *.html 规则接管，缓存头就错了。
+    # 旧改字页已删除，明确返回 404（否则会落到下面 try_files 的兜底页）
+    location = /studio/copy.html {
+        return 404;
+    }
+
     location ^~ /studio/ {
         alias /var/www/ragic/studio/;
         index index.html;
