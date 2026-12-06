@@ -1,4 +1,4 @@
-﻿# Ragic
+# Ragic
 
 一个干净的个人技术博客：内容用 Markdown 写，构建成一个零依赖的静态站，另附一个手机端写作后台（Ragic Studio）。
 
