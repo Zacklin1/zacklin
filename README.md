@@ -109,6 +109,7 @@ sudo systemctl enable --now ragic-studio
 
 - 图片走手机相册，自动上传到 `assets/uploads/YYYY/MM/`
 - 草稿只写文件、不发布；发布才同步到 `SITE_ROOT`
+- 文章列表每行右侧有「删除」，确认后立即下线，并同步删掉仓库里的 Markdown
 - 建议把页面「添加到主屏幕」，用起来接近原生 App
 
 ## 在手机上改网站上的文字

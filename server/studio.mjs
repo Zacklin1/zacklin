@@ -501,6 +501,27 @@ async function route(req, res) {
     return;
   }
 
+  /* ---- 删除文章：删文件 + 立即重建发布 + 同步仓库 ---- */
+  if (postMatch && method === "DELETE") {
+    const id = postMatch[1];
+    const file = path.join(CONTENT_DIR, `${id}.md`);
+    let title = id;
+
+    try {
+      const raw = await fs.readFile(file, "utf8");
+      const { data } = parseFrontMatter(raw);
+      title = String(data.title || id);
+    } catch {
+      fail(res, 404, "文章不存在");
+      return;
+    }
+
+    await fs.unlink(file);
+    const result = await publish({ message: `content: 删除《${title}》`, syncSite: true });
+    json(res, 200, { ok: true, deleted: id, pushed: result.pushed });
+    return;
+  }
+
   /* ---- 页面文案：读 ---- */
   if (pathname === "/api/copy" && method === "GET") {
     json(res, 200, {

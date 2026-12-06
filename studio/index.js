@@ -92,21 +92,46 @@
     container.innerHTML = posts
       .map(
         (post) => `
-        <button class="post-item" type="button" data-id="${post.id}">
-          <span class="post-item__body">
-            <span class="post-item__title">${escapeHtml(post.title)}</span>
-            <span class="post-item__meta">
-              ${escapeHtml(post.date)} · ${escapeHtml(post.topic)}
-              ${post.draft ? '<span class="badge badge--draft">草稿</span>' : ""}
+        <div class="post-row">
+          <button class="post-item" type="button" data-id="${post.id}">
+            <span class="post-item__body">
+              <span class="post-item__title">${escapeHtml(post.title)}</span>
+              <span class="post-item__meta">
+                ${escapeHtml(post.date)} · ${escapeHtml(post.topic)}
+                ${post.draft ? '<span class="badge badge--draft">草稿</span>' : ""}
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true">→</span>
-        </button>`
+            <span aria-hidden="true">→</span>
+          </button>
+          <button class="post-del" type="button" data-del="${post.id}" data-title="${escapeHtml(post.title)}" aria-label="删除《${escapeHtml(post.title)}》">删除</button>
+        </div>`
       )
       .join("");
   }
 
+  async function deletePost(id, title, button) {
+    const ok = window.confirm(`删除《${title}》？\n\n删除后线上立即消失，GitHub 历史里还能找回。`);
+    if (!ok) return;
+
+    button.disabled = true;
+    button.textContent = "…";
+    try {
+      await api(`/api/post/${id}`, { method: "DELETE" });
+      toast("已删除");
+      await refreshPosts();
+    } catch (error) {
+      toast(error.message);
+      button.disabled = false;
+      button.textContent = "删除";
+    }
+  }
+
   $("post-list").addEventListener("click", (event) => {
+    const del = event.target.closest("[data-del]");
+    if (del) {
+      deletePost(del.dataset.del, del.dataset.title, del);
+      return;
+    }
     const item = event.target.closest("[data-id]");
     if (item) openPost(item.dataset.id);
   });

@@ -156,6 +156,21 @@
 
   .post-list { display: grid; gap: 10px; }
 
+  .post-row { display: flex; gap: 8px; align-items: stretch; }
+  .post-row .post-item { flex: 1; }
+  .post-del {
+    flex: 0 0 auto;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--accent-deep);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .post-del:active { background: var(--paper-deep); }
+  .post-del[disabled] { opacity: 0.5; }
+
   .post-item {
     display: flex;
     gap: 12px;
