@@ -120,19 +120,6 @@
   .error { color: var(--accent-deep); font-size: 13px; margin: 12px 0 0; min-height: 18px; }
   .warn { background: #f5e3d7; color: #7a3a1c; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; }
 
-  details { margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
-  summary { cursor: pointer; color: var(--accent-deep); font-weight: 600; }
-  details ol { padding-left: 20px; margin: 12px 0; }
-  details li { margin-bottom: 6px; }
-  .button-link {
-    display: inline-block;
-    margin-top: 6px;
-    color: var(--accent-deep);
-    font-weight: 600;
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-  }
-
   .who { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
   .lead { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
 
@@ -150,6 +137,20 @@
   }
   .group-title strong { font-size: 15px; letter-spacing: -0.01em; color: var(--ink); font-weight: 650; }
   .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .field-head > span { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); }
+  .count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count.over { color: var(--accent-deep); font-weight: 700; }
+  .use-default {
+    border: 0;
+    background: transparent;
+    color: var(--accent-deep);
+    font-size: 11px;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 
   .done {
     background: #e7efe4;
@@ -174,7 +175,7 @@
     border-top: 1px solid var(--line);
     z-index: 20;
   }
-  .actionbar .primary { flex: 1.5; }
+  .actionbar .primary { flex: 1.6; }
   .actionbar .ghost { flex: 1; justify-content: center; }
 
   #toast {
@@ -203,7 +204,7 @@
 
 <header class="topbar">
   <a class="ghost" href="/" target="_blank" rel="noopener">看站点</a>
-  <div class="brand">ragic<span>.</span><small>改字</small></div>
+  <div class="brand">ragic<span>.</span><small>文案</small></div>
   <button class="ghost" id="signout" hidden>退出</button>
 </header>
 
@@ -212,59 +213,39 @@
     <p class="warn" style="margin-top:18px">这个页面需要 JavaScript 才能用，请在浏览器设置里打开。</p>
   </noscript>
 
-  <p class="warn" id="js-warn">页面脚本没有运行起来。请用手机自带浏览器打开（iPhone 用 Safari，安卓用 Chrome），不要用微信 / QQ / UC 的内置浏览器；如果用的是自带浏览器，检查是否装了什么拦截脚本的插件。</p>
-
-  <section class="card" id="setup">
-    <h1>先连上 GitHub</h1>
-    <p>这个页面直接改仓库里的 <code>content/site.json</code>，提交后 GitHub Actions 会自动发布。不需要服务器后台。</p>
-    <p class="warn">令牌只存在这台手机的浏览器里，不会发给别人。用公共手机时记得点「退出」。</p>
-
-    <label class="field">
-      <span>GitHub 令牌</span>
-      <input class="input" id="token" type="password" placeholder="ghp_… 或 github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-
-    <button class="primary" id="connect" disabled>正在加载…</button>
-    <p class="hint" id="boot-hint">正在加载编辑器，稍等一下。（如果一直停在这里，检查浏览器是否禁用了 JavaScript）</p>
-    <p class="error" id="setup-error" role="alert"></p>
-
-    <details>
-      <summary>怎么创建令牌（一次就够）</summary>
-      <ol>
-        <li>点下面的链接，登录 GitHub；</li>
-        <li>Note 随便填，比如“Ragic 手机改字”，Expiration 选 90 天；</li>
-        <li>勾选 <strong>repo</strong>；</li>
-        <li>点 Generate token，复制那一串，粘贴到上面。</li>
-      </ol>
-      <a class="button-link" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Ragic%20%E6%89%8B%E6%9C%BA%E6%94%B9%E5%AD%97" target="_blank" rel="noopener">去创建令牌 ↗</a>
-      <p class="hint">想更保险可以用 Fine-grained token：只勾这一个仓库的 Contents 读写。</p>
-    </details>
-
-    <p class="hint" id="version"></p>
+  <!-- 登录 -->
+  <section class="card" id="login-view">
+    <h1>页面文案</h1>
+    <p>改完点「保存并生效」，线上立刻更新，不用等构建。</p>
+    <form id="login-form">
+      <label class="field">
+        <span>密码</span>
+        <input class="input" id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit" id="login-submit">进入</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
   </section>
 
-  <section id="editor" hidden>
-    <p class="who" id="who"></p>
-    <p class="lead">改完点底部「提交修改」，GitHub Actions 会自动发布，大约 1 分钟后网站更新。</p>
+  <!-- 编辑 -->
+  <section id="editor-view" hidden>
+    <p class="who" id="status">正在载入…</p>
+    <p class="lead">这些就是网站上能看到的文字。改完保存，手机刷新首页即可看到，一般 1 秒内生效。</p>
     <div class="done" id="done" hidden>
-      <strong>已提交。</strong>
-      <span id="done-text">正在等 GitHub 构建，约 1 分钟。</span>
-      <a href="https://github.com/Zacklin1/zacklin/actions" target="_blank" rel="noopener">看部署进度 ↗</a>
+      <strong>已生效。</strong>
+      <span id="done-text">线上已经换成新文案。</span>
+      <a href="/" target="_blank" rel="noopener">打开首页看看 ↗</a>
     </div>
     <div id="fields"></div>
   </section>
-
 </main>
 
 <div class="actionbar" id="bar" hidden>
   <button class="ghost" id="reload" type="button">重新载入</button>
-  <button class="primary" id="submit" type="button">提交修改</button>
+  <button class="primary" id="submit" type="button">保存并生效</button>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-
-<!-- 构建时由 scripts/build.mjs 换成真实的字段说明，页面不用再请求 copy.json -->
-<script id="copy-schema" type="application/json">__COPY_SCHEMA__</script>
 
 <script src="edit.js"></script>
 </body>

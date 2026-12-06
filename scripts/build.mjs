@@ -225,23 +225,8 @@ export async function buildSite({ root = REPO_ROOT, outDir = "dist", quiet = fal
 
   await fs.writeFile(path.join(target, "data.js"), dataJs, "utf8");
   await fs.writeFile(path.join(target, "site.js"), siteJs, "utf8");
+  // 字段说明快照，方便排查线上文案问题；后台页面自己走 /api/copy 拿数据
   await fs.writeFile(path.join(target, "copy.json"), copyJson, "utf8");
-
-  // 把字段说明内嵌进改字页面：手机打开时不用再请求 copy.json，少一个失败点
-  const editorFile = path.join(target, "studio", "edit.html");
-  try {
-    const editorHtml = await fs.readFile(editorFile, "utf8");
-    if (editorHtml.includes("__COPY_SCHEMA__")) {
-      const inline = JSON.stringify({
-        groups: publicSiteGroups(),
-        defaults: SITE_DEFAULTS,
-        copy: siteCopy,
-      }).replace(/</g, "\\u003c");
-      await fs.writeFile(editorFile, editorHtml.replace("__COPY_SCHEMA__", inline), "utf8");
-    }
-  } catch {
-    /* 没有改字页面就跳过 */
-  }
 
   const result = {
     outDir: target,

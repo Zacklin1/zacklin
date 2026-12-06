@@ -16,8 +16,8 @@ ragic/
 ├─ server/studio.mjs       ← 写作后台服务（Node 内置模块，无依赖）
 ├─ studio/
 │  ├─ index.html           ← 手机写作后台界面
-│  ├─ copy.html / copy.js  ← 手机改页面文案（走服务器，保存即生效）
-│  └─ edit.html            ← 手机改字页面（纯静态，走 GitHub API）
+│  ├─ edit.html / edit.js  ← 手机改页面文字（走服务器，保存即生效）
+│  └─ copy.html            ← 旧地址跳转页（→ edit.html）
 ├─ index.html              ← 首页（静态）
 ├─ article.html            ← 文章详情模板（读 ?id=）
 ├─ style.css               ← 全部样式
@@ -27,7 +27,7 @@ ragic/
 ```
 
 `dist/` 是构建产物（已 gitignore），线上目录里放的就是它：`data.js`（文章）、`site.js`（页面文案）、
-`copy.json`（改字页面的字段说明）、页面与资源。
+`copy.json`（文案快照）、页面与资源。
 
 ## 本地预览
 
@@ -114,12 +114,10 @@ sudo systemctl enable --now ragic-studio
 
 ## 在手机上改网站上的文字
 
-### 方式一：走服务器，保存即生效（推荐）
-
-部署好写作后台后，手机打开 `https://ragic.cn/studio/copy.html`，输入密码，改完点「保存并生效」：
+手机打开 `https://ragic.cn/studio/edit.html`，输入后台密码，改完点「保存并生效」：
 
 ```text
-手机 copy.html
+手机 edit.html
    ↓ POST /api/copy（带登录 cookie）
 server/studio.mjs 写 content/site.json
    ↓ 立即 node build → .publish-tmp
@@ -130,30 +128,8 @@ server/studio.mjs 写 content/site.json
 
 从点击保存到线上可见一般在 1 秒内；`html / js / css` 都是 `no-cache`，手机刷新不会拿到旧文件。
 
-### 方式二：纯静态，走 GitHub（服务器挂了也能用）
-
-打开 `https://ragic.cn/studio/edit.html`，粘贴一次 GitHub 令牌，之后就能像填表一样改首页和页脚上的文字。
-
-它不走服务器：改完点「提交修改」，页面直接用 GitHub API 把 `content/site.json` 写进仓库，
-push 到 `main`，GitHub Actions 自动构建部署，大约 1 分钟后线上更新。
-
-> 为什么不复用写作后台？写作后台需要 Nginx 把 `/api/` 反代到本机 Node 服务；这个改字页面是纯静态的，
-> 不依赖后台是否在跑，服务器换机器、服务挂了也照样能用。
-
-> 站点若开了 CSP（`connect-src 'self'`，浏览器禁止页面直连 `api.github.com`），把
-> `deploy/nginx.conf.example` 里的 `location ^~ /gh/` 段加进 nginx，页面会自动改走
-> `https://ragic.cn/gh/...` 这个同源代理，不需要动 CSP。两条路只要通一条就能用。
-
-### 第一次用：创建令牌
-
-1. 打开 <https://github.com/settings/tokens/new?scopes=repo&description=Ragic%20手机改字>；
-2. Note 随便填，Expiration 选 90 天；
-3. 勾选 **repo**，Generate token，复制那一串（`ghp_…`）；
-4. 回到改字页面，粘贴，点「连接」。
-
-令牌只保存在这台手机的 `localStorage` 里，不会发给别人，也不会进仓库。公共设备用完点右上角「退出」。
-想更保险，可以建 Fine-grained token，只给 `Zacklin1/zacklin` 这个仓库的 **Contents: Read and write**，
-把令牌粘到同一个输入框即可。
+> 这个页面早期是纯静态的 GitHub 令牌版（不经过服务器，等 Actions 约 1 分钟）；
+> 现在已并入写作后台，统一用后台密码登录。旧地址 `/studio/copy.html` 会自动跳到 `edit.html`。
 
 ### 能改什么
 
@@ -177,19 +153,20 @@ push 到 `main`，GitHub Actions 自动构建部署，大约 1 分钟后线上�
 ### 数据怎么流
 
 ```text
-手机改字页
-   ↓ GitHub API 写 content/site.json（只存和默认值不同的字段）
-   ↓ push main
-GitHub Actions：node scripts/build.mjs
+手机编辑页
+   ↓ POST /api/copy（带登录 cookie）
+server/studio.mjs 写 content/site.json（只存和默认值不同的字段）
+   ↓ 立即 node scripts/build.mjs
    ↓ content/site.json + SITE_DEFAULTS → dist/site.js
-   ↓ rsync dist/ 到服务器
+   ↓ 覆盖 SITE_ROOT，并 git commit && git push
+GitHub Actions 兜底：按仓库内容再构建 + rsync
 页面：app.js 按 data-copy 属性把文字换掉
 ```
 
 默认文案在 `scripts/site-copy.mjs` 的 `SITE_DEFAULTS` 里；`content/site.json` 只存改过的字段，
 所以以后改默认文案，没被手动改过的字段会自动跟着变。想全部恢复默认，把 `content/site.json` 改成 `{}` 提交即可。
 
-`dist/copy.json` 是构建时给改字页面用的字段说明（分组、默认值、当前值），不要手改。
+`dist/copy.json` 是构建时导出的文案快照（分组、默认值、当前值），只用于排查问题，不要手改。
 
 ## 发布链路
 
