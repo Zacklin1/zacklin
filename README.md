@@ -16,8 +16,7 @@ ragic/
 ├─ server/studio.mjs       ← 写作后台服务（Node 内置模块，无依赖）
 ├─ studio/
 │  ├─ index.html           ← 手机写作后台界面
-│  ├─ edit.html / edit.js  ← 手机改页面文字（走服务器，保存即生效）
-│  └─ copy.html            ← 旧地址跳转页（→ edit.html）
+│  └─ edit.html / edit.js  ← 手机改页面文字（走服务器，保存即生效）
 ├─ index.html              ← 首页（静态）
 ├─ article.html            ← 文章详情模板（读 ?id=）
 ├─ style.css               ← 全部样式
@@ -129,7 +128,7 @@ server/studio.mjs 写 content/site.json
 从点击保存到线上可见一般在 1 秒内；`html / js / css` 都是 `no-cache`，手机刷新不会拿到旧文件。
 
 > 这个页面早期是纯静态的 GitHub 令牌版（不经过服务器，等 Actions 约 1 分钟）；
-> 现在已并入写作后台，统一用后台密码登录。旧地址 `/studio/copy.html` 会自动跳到 `edit.html`。
+> 现在已并入写作后台，统一用后台密码登录。旧的 `/studio/copy.html` 已删除，请直接用 `edit.html`。
 
 ### 能改什么
 
