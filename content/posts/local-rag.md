@@ -1,12 +1,12 @@
 ---
 id: local-rag
-title: 我用 300 行代码，搭了一个够用的本地 RAG
-topic: AI
+title: "我用 300 行代码，搭了一个够用的本地 RAG"
+topic: "AI"
 date: 2026-11-11
-read: 12
-tags: [RAG, LLM]
+read: 3
+tags: ["RAG", "LLM2"]
 excerpt: "不接向量数据库，不引入编排框架，只用 Python、SQLite 和一个本地模型，把“文档问答”这件事跑通。"
-draft: false
+draft: true
 ---
 我想做一个“能回答问题”的本地知识库。需求很朴素：丢进去几十份 Markdown 和 PDF，然后用自然语言提问，答案要带上出处。
 
