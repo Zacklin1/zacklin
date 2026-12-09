@@ -1351,6 +1351,11 @@ p {
   background: url("assets/beian-police.png") left center / 14px 15px no-repeat;
 }
 
+/* display:inline-flex 会覆盖浏览器默认的 [hidden] 规则，这里补回来 */
+.footer-filing a[hidden] {
+  display: none;
+}
+
 /* ---------- Article ---------- */
 
 .reading-progress {
