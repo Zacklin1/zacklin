@@ -1343,6 +1343,14 @@ p {
   color: var(--accent-deep);
 }
 
+/* 公安备案：文字前挂官方警徽图标 */
+.footer-filing a.filing-police {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 18px;
+  background: url("assets/beian-police.png") left center / 14px 15px no-repeat;
+}
+
 /* ---------- Article ---------- */
 
 .reading-progress {

@@ -49,7 +49,7 @@ export const SITE_DEFAULTS = {
   "footer.note": "用 HTML、CSS 和一点好奇心手工搭建",
   "footer.brand": "Ragic",
   "footer.icp": "浙ICP备2026107255号-1",
-  "footer.police": "",
+  "footer.police": "浙公网安备33021202004768号",
 
   "contact.kicker": "/ 写封信",
   "contact.title": "选择发送方式",
