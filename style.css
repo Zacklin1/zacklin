@@ -26,6 +26,7 @@
   --tag-engineering-ink: #344564;
   --tag-notes-bg: #f1e6cb;
   --tag-notes-ink: #6b5121;
+  --night: #05070f;
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 26px;
@@ -2330,5 +2331,129 @@ p {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   首屏背景：夜空 / 发光晶体
+   ========================================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  color: var(--cream);
+  background-color: var(--night);
+  background-image: url("assets/hero-bg.jpg");
+  background-image: image-set(
+    url("assets/hero-bg.webp") type("image/webp"),
+    url("assets/hero-bg.jpg") type("image/jpeg")
+  );
+  background-position: 0% 46%;
+  background-repeat: no-repeat;
+  background-size: 118% auto;
+  box-shadow: inset 0 -1px 0 rgb(248 242 229 / 8%);
+}
+
+/* 压暗左侧文字区，让标题始终有足够对比度 */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(5 7 15 / 55%) 0%, rgb(5 7 15 / 12%) 26%, rgb(5 7 15 / 12%) 64%, rgb(5 7 15 / 68%) 100%),
+    radial-gradient(64% 72% at 18% 46%, rgb(5 7 15 / 88%) 0%, rgb(5 7 15 / 52%) 52%, rgb(5 7 15 / 0%) 100%);
+  pointer-events: none;
+}
+
+.hero > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.hero .eyebrow {
+  color: #ff8a63;
+}
+
+.hero h1 {
+  color: var(--cream);
+}
+
+.hero-lead {
+  color: rgb(248 242 229 / 74%);
+}
+
+.hero .text-link {
+  color: rgb(248 242 229 / 80%);
+  text-decoration-color: rgb(248 242 229 / 30%);
+}
+
+.hero .text-link:hover {
+  color: var(--butter);
+  text-decoration-color: var(--butter);
+}
+
+.hero-stats {
+  color: rgb(248 242 229 / 56%);
+}
+
+.hero-stats strong {
+  color: var(--cream);
+}
+
+.hero-stats span + span::before {
+  background: rgb(248 242 229 / 26%);
+}
+
+.hero .button--primary {
+  color: #0a0e1a;
+  background: var(--cream);
+}
+
+.hero .button--primary:hover {
+  background: var(--butter);
+}
+
+.hero .button-arrow {
+  color: var(--cream);
+  background: var(--accent);
+}
+
+/* 最新文章卡片：半透明玻璃，让背后的晶体透出来 */
+.hero .latest-card {
+  border: 1px solid rgb(248 242 229 / 14%);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 7%), transparent 44%),
+    rgb(16 45 34 / 78%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 6%) inset,
+    0 28px 64px rgb(0 0 0 / 46%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.hero .latest-card:hover {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 8%) inset,
+    0 36px 78px rgb(0 0 0 / 54%);
+}
+
+.hero .latest-orbit,
+.hero .latest-orbit::before,
+.hero .latest-orbit::after {
+  border-color: rgb(248 242 229 / 20%);
+}
+
+/* 手机 / 平板：改为铺满裁切，并整体压暗一点，保证长文案仍然好读 */
+@media (max-width: 900px) {
+  .hero {
+    background-position: center 46%;
+    background-size: cover;
+  }
+
+  .hero::before {
+    background:
+      linear-gradient(180deg, rgb(5 7 15 / 58%) 0%, rgb(5 7 15 / 44%) 42%, rgb(5 7 15 / 66%) 100%),
+      radial-gradient(112% 52% at 50% 40%, rgb(5 7 15 / 62%) 0%, rgb(5 7 15 / 20%) 70%, rgb(5 7 15 / 0%) 100%);
   }
 }
