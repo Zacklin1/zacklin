@@ -10,8 +10,39 @@
   <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script>
+    /* 同一会话只打一次招呼；带锚点直达内容时不打扰 */
+    (function () {
+      var skip = false;
+      try { skip = sessionStorage.getItem("ragic-welcomed") === "1"; } catch (error) {}
+      if (skip || location.hash) document.documentElement.setAttribute("data-welcome", "skip");
+    })();
+  </script>
+  <noscript><style>.welcome { display: none !important; }</style></noscript>
 </head>
 <body data-page="home">
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" tabindex="-1">
+    <div class="welcome__media" aria-hidden="true"></div>
+
+    <div class="welcome__inner">
+      <p class="welcome__brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="welcome__brand-word">ragic</span>
+        <span class="welcome__brand-tag">tech notes</span>
+      </p>
+
+      <p class="welcome__kicker" id="welcome-greeting">晚上好</p>
+      <h2 class="welcome__title" id="welcome-title">欢迎来到 <span>Ragic</span></h2>
+      <p class="welcome__lead">这里是一个写技术的地方。<br class="welcome__break" aria-hidden="true">慢慢看，不用着急。</p>
+
+      <button class="welcome__enter" id="welcome-enter" type="button">
+        进入网站
+        <span class="welcome__enter-arrow" aria-hidden="true">→</span>
+      </button>
+      <p class="welcome__hint"><span class="welcome__hint-key">按 Enter 或</span>点击任意处进入</p>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <header class="site-header">

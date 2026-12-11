@@ -520,9 +520,72 @@
     `;
   }
 
+  /* ---------------------------------------------------------
+     Welcome（进入首页前的问候，同一会话只出现一次）
+     --------------------------------------------------------- */
+
+  const WELCOME_KEY = "ragic-welcomed";
+
+  function greetingFor(hour) {
+    if (hour < 5 || hour >= 23) return "夜深了";
+    if (hour < 9) return "早上好";
+    if (hour < 12) return "上午好";
+    if (hour < 14) return "中午好";
+    if (hour < 18) return "下午好";
+    return "晚上好";
+  }
+
+  function setupWelcome() {
+    const layer = document.getElementById("welcome");
+    if (!layer) return;
+    if (document.documentElement.getAttribute("data-welcome") === "skip") return;
+
+    const greeting = document.getElementById("welcome-greeting");
+    const enterButton = document.getElementById("welcome-enter");
+    if (greeting) greeting.textContent = greetingFor(new Date().getHours());
+
+    let closed = false;
+
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKeydown);
+      document.body.classList.remove("welcome-open");
+      layer.classList.add("is-leaving");
+      try {
+        window.sessionStorage.setItem(WELCOME_KEY, "1");
+      } catch (error) {
+        /* 隐私模式下存不了也不影响进入 */
+      }
+      window.setTimeout(() => layer.remove(), 620);
+    }
+
+    function onKeydown(event) {
+      if (event.key === "Escape" || event.key === "Enter") {
+        event.preventDefault();
+        close();
+      } else if (event.key === "Tab" && enterButton) {
+        event.preventDefault();
+        enterButton.focus({ preventScroll: true });
+      }
+    }
+
+    document.body.classList.add("welcome-open");
+    document.addEventListener("keydown", onKeydown);
+
+    layer.addEventListener("click", close);
+
+    if (enterButton) {
+      enterButton.addEventListener("click", close);
+    }
+
+    layer.focus({ preventScroll: true });
+  }
+
   applySiteCopy();
   setYear();
   setupContact();
+  setupWelcome();
 
   const page = document.body.dataset.page;
   if (page === "home") initHome();

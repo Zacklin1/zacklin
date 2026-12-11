@@ -93,6 +93,19 @@ assets/
 
 换图只要同名替换这两个文件即可（正方形，建议 ≥1328px）；不要改文件名，CSS 里没有版本号。
 
+## 欢迎页
+
+首页在进站前会先盖一层欢迎页（`index.html` 里的 `.welcome` + `assets/welcome-bg.*`）：
+
+- 同一标签页会话只出现一次（`sessionStorage` 记 `ragic-welcomed`），刷新、从文章页返回都不会再弹；
+- 点按钮、点任意处、按 Enter / Esc 都能进入，进入时淡出并解锁滚动；
+- 带锚点直达（例如 `index.html#articles`）会跳过欢迎页，直接落到内容；
+- 不开 JavaScript 时用 `<noscript>` 隐藏，不会挡住正文；
+- 问候语按访问时间自动切换（早上好 / 下午好 / 夜深了…）。
+
+想临时再看一次：浏览器控制台执行 `sessionStorage.removeItem("ragic-welcomed")` 后刷新。
+想永久关掉：删掉 `index.html` 里的 `<div class="welcome" …>` 整块即可，脚本拿不到节点会自动跳过。
+
 ## 手机写作后台
 
 ### 1. 准备密码与配置
