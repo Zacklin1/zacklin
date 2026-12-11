@@ -174,18 +174,10 @@ p {
 }
 
 .brand-mark {
-  display: grid;
+  display: block;
   width: 30px;
   height: 30px;
-  place-items: center;
-  color: var(--cream);
-  background: var(--accent);
-  border-radius: 9px;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  padding-bottom: 2px;
+  background: url("favicon.svg") center / contain no-repeat;
   transform: rotate(-3deg);
   transition: transform 240ms var(--ease);
 }
@@ -2023,8 +2015,6 @@ p {
   .brand-mark {
     width: 27px;
     height: 27px;
-    border-radius: 8px;
-    font-size: 20px;
   }
 
   .brand-word {
