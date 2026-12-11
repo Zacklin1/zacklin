@@ -21,7 +21,7 @@ ragic/
 ├─ article.html            ← 文章详情模板（读 ?id=）
 ├─ style.css               ← 全部样式
 ├─ app.js                  ← 首页筛选/搜索、文章渲染、页面文案
-├─ favicon.svg             ← 站点图标（矢量，浏览器标签 / 站点头部共用）
+├─ assets/icon.svg         ← 站点图标（矢量，浏览器标签 / 站点头部共用）
 ├─ assets/icon-*.png       ← 图标位图（32 / 192）与 iOS 主屏图标
 ├─ deploy/                 ← Nginx 配置与 systemd 单元示例
 └─ .github/workflows/      ← push 后自动构建 + rsync 部署

@@ -19,7 +19,7 @@ import { loadSiteCopy, buildSiteJs, publicSiteGroups, SITE_DEFAULTS } from "./si
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, "..");
 
-const STATIC_FILES = ["index.html", "article.html", "style.css", "app.js", "favicon.svg"];
+const STATIC_FILES = ["index.html", "article.html", "style.css", "app.js"];
 const STATIC_DIRS = ["studio", "assets"];
 
 const unquote = (value) => {

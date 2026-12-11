@@ -177,7 +177,7 @@ p {
   display: block;
   width: 30px;
   height: 30px;
-  background: url("favicon.svg") center / contain no-repeat;
+  background: url("assets/icon.svg") center / contain no-repeat;
   transform: rotate(-3deg);
   transition: transform 240ms var(--ease);
 }
