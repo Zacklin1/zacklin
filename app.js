@@ -600,7 +600,9 @@
   };
 
   function setupRail() {
-    const items = Array.from(document.querySelectorAll(".rail__item[data-section]"));
+    const items = Array.from(
+      document.querySelectorAll(".rail__item[data-section], .tabbar__item[data-section]")
+    );
     if (!items.length || typeof IntersectionObserver !== "function") return;
 
     const targets = items

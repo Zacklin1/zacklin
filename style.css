@@ -155,7 +155,7 @@ p {
   z-index: 50;
   top: 0;
   border-bottom: 1px solid var(--line);
-  background: rgb(246 242 233 / 84%);
+  background: rgb(246 242 233 / 90%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -210,37 +210,6 @@ p {
   display: flex;
   align-items: center;
   gap: 30px;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-
-.site-nav a {
-  position: relative;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.site-nav a::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -6px;
-  left: 0;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 240ms var(--ease);
-}
-
-.site-nav a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
 }
 
 .header-cta {
@@ -2029,14 +1998,6 @@ p {
     gap: 18px;
   }
 
-  .site-nav {
-    gap: 18px;
-  }
-
-  .site-nav a {
-    font-size: 13px;
-  }
-
   .header-cta {
     display: none;
   }
@@ -2778,7 +2739,7 @@ body.welcome-open {
   transform: translateY(-2px);
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 900px) {
   body {
     padding-left: 84px;
   }
@@ -2799,13 +2760,63 @@ body.welcome-open {
     border-right: 1px solid var(--line);
   }
 
-  /* 顶部导航交给侧栏，避免同一组链接出现两次 */
-  .site-nav {
-    display: none;
-  }
-
   /* 阅读进度条只覆盖正文区，不压在侧栏上 */
   .reading-progress {
     left: 84px;
+  }
+}
+
+/* =========================================================
+   移动端底部导航（<900px：侧栏在手机上的对应形态）
+   ========================================================= */
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  body {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .tabbar {
+    position: fixed;
+    z-index: 45;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px 4px calc(4px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgb(246 242 233 / 92%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .tabbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 0 6px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    transition: color 160ms ease;
+  }
+
+  .tabbar__item.is-active {
+    color: var(--ink);
+  }
+
+  .tabbar__item.is-active svg {
+    color: var(--accent);
   }
 }
