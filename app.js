@@ -455,9 +455,16 @@
     const copyLabel = document.getElementById("contact-copy-label");
     let copyTimer;
 
-    trigger.addEventListener("click", (event) => {
+    const openSheet = (event) => {
       event.preventDefault();
       sheet.showModal();
+    };
+
+    trigger.addEventListener("click", openSheet);
+
+    // 侧边导航里的「写信」复用同一个面板
+    document.querySelectorAll("[data-open-contact]").forEach((element) => {
+      element.addEventListener("click", openSheet);
     });
 
     if (closeButton) {
@@ -582,10 +589,54 @@
     layer.focus({ preventScroll: true });
   }
 
+  /* ---------------------------------------------------------
+     Sidebar rail（桌面端侧栏：滚动时高亮当前区块）
+     --------------------------------------------------------- */
+
+  const RAIL_SECTIONS = {
+    hero: ".hero",
+    articles: "#articles",
+    about: "#about",
+  };
+
+  function setupRail() {
+    const items = Array.from(document.querySelectorAll(".rail__item[data-section]"));
+    if (!items.length || typeof IntersectionObserver !== "function") return;
+
+    const targets = items
+      .map((item) => {
+        const selector = RAIL_SECTIONS[item.dataset.section];
+        const target = selector ? document.querySelector(selector) : null;
+        return target ? { key: item.dataset.section, target } : null;
+      })
+      .filter(Boolean);
+
+    if (!targets.length) return;
+
+    const setActive = (key) => {
+      items.forEach((item) => {
+        item.classList.toggle("is-active", item.dataset.section === key);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((entry) => entry.isIntersecting);
+        if (!hit) return;
+        const match = targets.find((item) => item.target === hit.target);
+        if (match) setActive(match.key);
+      },
+      { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
+    );
+
+    targets.forEach(({ target }) => observer.observe(target));
+  }
+
   applySiteCopy();
   setYear();
   setupContact();
   setupWelcome();
+  setupRail();
 
   const page = document.body.dataset.page;
   if (page === "home") initHome();

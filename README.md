@@ -106,6 +106,18 @@ assets/
 想临时再看一次：浏览器控制台执行 `sessionStorage.removeItem("ragic-welcomed")` 后刷新。
 想永久关掉：删掉 `index.html` 里的 `<div class="welcome" …>` 整块即可，脚本拿不到节点会自动跳过。
 
+## 侧边导航
+
+宽度 ≥1080px 时左侧固定一条 84px 的侧栏（`index.html` / `article.html` 里的 `.rail`）：
+
+- 首页 / 文章 / 关于 / 写信，底部是回到顶部；滚动时按当前区块自动高亮（`IntersectionObserver`）；
+- 页面让出 84px（`body { padding-left }`），首屏和页头的背景随之收窄；
+- 桌面端隐藏顶部那组「文章 / 关于」链接，避免同一组入口出现两次；手机端不显示侧栏，仍用顶部导航；
+- 文章页的阅读进度条从侧栏右侧开始，不会压在侧栏上。
+
+想让侧栏再窄一点/宽一点：改 `style.css` 里 `padding-left: 84px`、`.rail` 的 `width` 和
+`@media (min-width: 1080px)` 这三处，保持一致即可。
+
 ## 手机写作后台
 
 ### 1. 准备密码与配置
