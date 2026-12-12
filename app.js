@@ -634,11 +634,47 @@
     targets.forEach(({ target }) => observer.observe(target));
   }
 
+  /* ---------------------------------------------------------
+     Clock（页头实时时钟，只显示时:分）
+     --------------------------------------------------------- */
+
+  function setupClock() {
+    const clocks = document.querySelectorAll("[data-clock]");
+    if (!clocks.length) return;
+
+    const render = () => {
+      const now = new Date();
+      const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${time}`;
+
+      clocks.forEach((clock) => {
+        const label = clock.querySelector("[data-clock-time]");
+        if (label && label.textContent !== time) label.textContent = time;
+        clock.setAttribute("datetime", stamp);
+      });
+    };
+
+    render();
+
+    // 先对齐到下一个整分，再每分钟刷新一次
+    const msToNextMinute = 60000 - (Date.now() % 60000);
+    window.setTimeout(() => {
+      render();
+      window.setInterval(render, 60000);
+    }, msToNextMinute);
+
+    // 从后台切回页面时立刻校正
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) render();
+    });
+  }
+
   applySiteCopy();
   setYear();
   setupContact();
   setupWelcome();
   setupRail();
+  setupClock();
 
   const page = document.body.dataset.page;
   if (page === "home") initHome();

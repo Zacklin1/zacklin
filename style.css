@@ -243,6 +243,44 @@ p {
   transform: translate(2px, -2px);
 }
 
+/* 实时时钟：只显示时分，等宽数字避免跳动 */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.clock [data-clock-time] {
+  display: inline-block;
+  min-width: 3.4em;
+}
+
+.clock__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgb(232 81 42 / 12%);
+  animation: clock-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes clock-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* ---------- Hero ---------- */
 
 .hero {

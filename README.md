@@ -119,6 +119,13 @@ assets/
 想让侧栏再窄一点/宽一点：改 `style.css` 里 `padding-left`、`.rail` 的 `width` 和 `@media (min-width: 900px)`
 这几处，保持一致即可。
 
+## 页头时钟
+
+页头右侧显示本地时间（`<time data-clock>`），只保留「时:分」，等宽数字 + 一个会呼吸的小圆点：
+
+- `app.js` 的 `setupClock()` 先对齐到下一个整分，再每分钟刷新一次，不跑无意义的秒级定时器；
+- 从后台切回标签页时立刻校正；
+- 数字用 `font-variant-numeric: tabular-nums`，宽度固定，不会因换数字而抖动。
 ## 手机写作后台
 
 ### 1. 准备密码与配置
